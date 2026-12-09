@@ -11,6 +11,7 @@ import { ENV, uuid } from './config.js';
 import * as engine from './engine.js';
 import { closeDb } from './db.js';
 import { getAdminPin, setAdminPin } from './settings.js';
+import * as raffle from './raffle.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const clientDist = path.join(__dirname, '..', '..', 'client', 'dist');
@@ -116,8 +117,101 @@ app.post('/api/sessions', hostAuth, (req, res) => {
   }
 });
 
+// ------------------------- OSCAR DRAW (raffle) HTTP -------------------------
+raffle.setRaffleEmitter((room, event, payload) => io.to(room).emit(event, payload));
+app.set('trust proxy', 1);
+
+// Generous per-IP limit: a whole church hall shares ONE wifi IP, so this only
+// stops a runaway script, never a real crowd (600 requests/min per IP).
+const hits = new Map();
+const drawLimit = (req, res, next) => {
+  const now = Date.now();
+  const k = req.ip || 'x';
+  const rec = hits.get(k) || { n: 0, t: now };
+  if (now - rec.t > 60000) { rec.n = 0; rec.t = now; }
+  rec.n += 1;
+  hits.set(k, rec);
+  if (rec.n > 600) return res.status(429).json({ ok: false, error: 'Too many requests, wait a moment.' });
+  next();
+};
+setInterval(() => { const cut = Date.now() - 120000; for (const [k, v] of hits) if (v.t < cut) hits.delete(k); }, 60000).unref();
+
+const raffleRoute = (fn) => (req, res) => {
+  try {
+    res.json({ ok: true, ...fn(req) });
+  } catch (e) {
+    const status = e instanceof raffle.RaffleError ? (e.code === 'NO_RAFFLE' || e.code === 'NOT_FOUND' ? 404 : 400) : 500;
+    if (status === 500) console.error('raffle error', e);
+    res.status(status).json({ ok: false, code: e.code, error: status === 500 ? 'Something went wrong.' : e.message });
+  }
+};
+
+// ---- public (guests + big screen) ----
+app.get('/api/draw/state', drawLimit, raffleRoute(() => {
+  const r = raffle.getActive();
+  return { state: r ? raffle.publicState(r.id) : null };
+}));
+app.post('/api/draw/register', drawLimit, raffleRoute((req) => raffle.register(req.body || {})));
+app.post('/api/draw/lookup', drawLimit, raffleRoute((req) => raffle.lookup(req.body || {})));
+app.post('/api/draw/claim', drawLimit, raffleRoute((req) => raffle.claim(req.body || {})));
+
+// ---- host (admin PIN) ----
+const announceNew = (state) => io.to('raffle-lobby').emit('raffle:new', state);
+app.post('/api/raffle', hostAuth, raffleRoute((req) => {
+  const state = raffle.createRaffle(req.body || {});
+  announceNew(state);
+  return { state };
+}));
+app.get('/api/raffle/active', hostAuth, raffleRoute(() => {
+  const r = raffle.getActive();
+  return r ? { state: raffle.publicState(r.id), entries: raffle.listEntries(r.id), history: raffle.history(r.id) } : { state: null };
+}));
+app.post('/api/raffle/restore', hostAuth, raffleRoute((req) => {
+  const state = raffle.restore(req.body);
+  announceNew(state);
+  return { state };
+}));
+app.post('/api/raffle/:id/status', hostAuth, raffleRoute((req) => ({ state: raffle.setStatus(req.params.id, (req.body || {}).status) })));
+app.get('/api/raffle/:id/entries', hostAuth, raffleRoute((req) => ({ entries: raffle.listEntries(req.params.id) })));
+app.post('/api/raffle/:id/entries/:eid/remove', hostAuth, raffleRoute((req) => ({ state: raffle.removeEntry(req.params.id, req.params.eid) })));
+app.post('/api/raffle/:id/entries/:eid/restore', hostAuth, raffleRoute((req) => ({ state: raffle.restoreEntry(req.params.id, req.params.eid) })));
+app.post('/api/raffle/:id/spin', hostAuth, raffleRoute((req) => ({ draw: raffle.spin(req.params.id) })));
+app.post('/api/raffle/:id/redraw', hostAuth, raffleRoute((req) => ({ draw: raffle.redraw(req.params.id) })));
+app.get('/api/raffle/:id/history', hostAuth, raffleRoute((req) => ({ history: raffle.history(req.params.id) })));
+app.get('/api/raffle/:id/backup', hostAuth, (req, res) => {
+  const snap = raffle.snapshot(req.params.id);
+  if (!snap) return res.status(404).json({ ok: false, error: 'Raffle not found.' });
+  res.setHeader('Content-Disposition', 'attachment; filename="oscar-draw-backup.json"');
+  res.json(snap);
+});
+app.get('/api/raffle/:id/csv', hostAuth, (req, res) => {
+  if (!raffle.getRaffle(req.params.id)) return res.status(404).json({ ok: false, error: 'Raffle not found.' });
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="oscar-draw-entries.csv"');
+  res.send('\uFEFF' + raffle.csv(req.params.id));
+});
+app.delete('/api/raffle/:id', hostAuth, raffleRoute((req) => { raffle.deleteRaffle(req.params.id); return {}; }));
+
 // ------------------------------- Socket.IO --------------------------------
 io.on('connection', (socket) => {
+  // ---- Oscar Draw: guests, the big screen and host remotes attach here ----
+  socket.on('raffle:guest', ({ token } = {}, ack) => {
+    socket.join('raffle-lobby');
+    const r = raffle.getActive();
+    if (r) {
+      socket.join(raffle.rooms.guests(r.id));
+      if (typeof token === 'string' && /^[A-Za-z0-9_-]{16,64}$/.test(token)) socket.join(raffle.rooms.entry(token));
+    }
+    ack && ack({ ok: true, state: r ? raffle.publicState(r.id) : null });
+  });
+  // Stage (public, read-only big screen) and the host remote both listen here.
+  socket.on('raffle:stage', (_arg, ack) => {
+    socket.join('raffle-lobby');
+    const r = raffle.getActive();
+    if (r) { socket.join(raffle.rooms.stage(r.id)); socket.join(raffle.rooms.guests(r.id)); }
+    ack && ack({ ok: true, state: r ? raffle.publicState(r.id) : null });
+  });
+
   // ---- session/host/player joins (this is THE identity exchange) ----
   socket.on('session:summary', ({ sessionId }, ack) => {
     const s = engine.sessionSummary(sessionId);

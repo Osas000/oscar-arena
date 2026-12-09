@@ -75,6 +75,47 @@ CREATE TABLE IF NOT EXISTS settings (
   key   TEXT PRIMARY KEY,
   value TEXT NOT NULL
 );
+
+-- ---------------------- Oscar Draw (raffle) ----------------------
+CREATE TABLE IF NOT EXISTS raffles (
+  id          TEXT PRIMARY KEY,
+  title       TEXT NOT NULL,
+  status      TEXT NOT NULL DEFAULT 'open',      -- open | closed | finished
+  range_min   INTEGER NOT NULL DEFAULT 100,
+  range_max   INTEGER NOT NULL DEFAULT 999,
+  draw_order  TEXT NOT NULL DEFAULT '[3,2,1]',   -- JSON: prize positions in the order they are drawn
+  created_at  INTEGER NOT NULL DEFAULT (unixepoch())
+);
+
+CREATE TABLE IF NOT EXISTS raffle_prizes (
+  raffle_id   TEXT NOT NULL REFERENCES raffles(id) ON DELETE CASCADE,
+  position    INTEGER NOT NULL,                   -- 1 = first prize
+  label       TEXT NOT NULL,
+  PRIMARY KEY (raffle_id, position)
+);
+
+CREATE TABLE IF NOT EXISTS raffle_entries (
+  id          TEXT PRIMARY KEY,
+  raffle_id   TEXT NOT NULL REFERENCES raffles(id) ON DELETE CASCADE,
+  name        TEXT NOT NULL,
+  ticket      INTEGER NOT NULL,
+  token       TEXT NOT NULL,                      -- the guest's phone token (one phone = one ticket)
+  removed     INTEGER NOT NULL DEFAULT 0,
+  created_at  INTEGER NOT NULL DEFAULT (unixepoch()),
+  UNIQUE (raffle_id, ticket),
+  UNIQUE (raffle_id, token)
+);
+
+CREATE TABLE IF NOT EXISTS raffle_draws (
+  id          TEXT PRIMARY KEY,
+  raffle_id   TEXT NOT NULL REFERENCES raffles(id) ON DELETE CASCADE,
+  prize_position INTEGER NOT NULL,
+  entry_id    TEXT NOT NULL REFERENCES raffle_entries(id) ON DELETE CASCADE,
+  status      TEXT NOT NULL DEFAULT 'won',        -- won | absent
+  created_at  INTEGER NOT NULL DEFAULT (unixepoch())
+);
+CREATE INDEX IF NOT EXISTS idx_raffle_entries ON raffle_entries(raffle_id);
+CREATE INDEX IF NOT EXISTS idx_raffle_draws ON raffle_draws(raffle_id);
 `);
 
 export function closeDb() {
