@@ -108,3 +108,16 @@ NEXT: (a) screenshots of host remote (390), poster (A4 print preview), guest tic
 PROVEN in a real browser by me: guest page at 360x740 via the real form: typed name, JOIN -> ticket card (number, name, 'Keep this screen open', live 'N people have joined') looks good. Removed the other 8 entries, host-API SPIN: guest tab showed 'YOU WON' after the reveal (text wait = pass; only that phone was told). Screenshot of YOU WON not yet captured.
 INCIDENT: Playwright + Desktop Commander tools hung ~15 min (4 min timeouts) right after that; they came back later. If it recurs: owner restarts Claude Desktop.
 STILL TO DO: host remote 390, poster, YOU WON screenshot, final winners view, 768/4K, Phase 4 polish.
+
+
+### CHAT 5 INTENT (2026-12-09 evening, shell OK) (Claude)
+RECOVERED from the cut-off chat 4c (not logged there): host remote at 390 looked fine; POSTER printed on 2 pages (bug). Uncommitted fix found in working tree: client/src/index.css (print rules: .poster-wrap reset, .poster height 296.5mm, overflow hidden) + DrawPoster.jsx (tighter spacing, QR 104mm). Stray test server still on port 8080 (pid 4004).
+TASK NOW: rebuild client, PDF-render /#/draw/poster with Playwright, prove it is exactly 1 A4 page, commit. Then: final winners view, 768/4K, early-leak hardening, Phase 4 polish.
+
+### CHAT 5 RESULT 1 (2026-12-09 evening) (Claude)
+POSTER FIXED AND PROVEN: client build OK + lint 0 errors. New script server/test/qa-poster.mjs renders /#/draw/poster with real Chrome in print mode to a PDF: PDF pages = 1 (A4). Screenshot server/test/qa-artifacts/draw/poster-screen.png: QR, 3 steps, typed address oscar-arena.onrender.com/draw all visible. Still NOT test-printed on paper (owner should print one A4 copy and scan it with a real phone before the shop run).
+STRAY SERVER: a test server is still listening on port 8080 (pid 4004, temp DB). Harmless; reuse it for browser tests, kill it before any real run.
+
+## LIVE POINTER (newest, chat 5, 2026-12-09)
+LAST DONE: poster one-page fix committed on feature/raffle. Host remote at 390 and guest YOU WON seen OK in chat 4c.
+NEXT: (a) final winners view + 768 + 4K screenshots; (b) harden draw:spin early-leak (risk 2); (c) Phase 4 polish: Landing, PlayerJoin, PlayerGame, HostLogin, HostDashboard, HostLive, QuizBuilder (edit_block/write_file only, never PowerShell string replace on emoji files); (d) Phase 5: 500-guest load test again + whole-flow browser e2e; (e) owner review, deploy to Render ONLY on owner yes. seed-quizzes.json + .bak are NOT mine: never commit them.
