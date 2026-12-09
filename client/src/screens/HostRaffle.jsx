@@ -356,10 +356,12 @@ function Toast({ toast }) {
   return (
     <AnimatePresence>
       {toast && (
-        <motion.div key={toast.id} initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} role="status"
-          className={`fixed left-1/2 top-3 z-50 w-[92%] max-w-md -translate-x-1/2 rounded-xl px-4 py-3 text-center text-sm font-bold shadow-2xl ${toast.kind === 'err' ? 'bg-arena-red text-white' : 'bg-arena-green text-white'}`}>
-          {toast.text}
-        </motion.div>
+        <div className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-4">
+          <motion.div key={toast.id} initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} role="status"
+            className={`w-full max-w-md rounded-xl px-4 py-3 text-center text-sm font-bold shadow-2xl ${toast.kind === 'err' ? 'bg-arena-red text-white' : 'bg-arena-green text-white'}`}>
+            {toast.text}
+          </motion.div>
+        </div>
       )}
     </AnimatePresence>
   );

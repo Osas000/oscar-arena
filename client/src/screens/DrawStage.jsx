@@ -176,8 +176,8 @@ export default function DrawStage() {
 
           {view === 'final' && (
             <Fade key="final">
-              <div className="w-full max-w-5xl text-center">
-                <h2 className="font-black text-white" style={{ fontSize: 'clamp(2rem, 7vh, 5rem)' }}>Congratulations to our winners! 🎉</h2>
+              <div className="w-full max-w-6xl text-center">
+                <h2 className="font-black text-white" style={{ fontSize: 'clamp(1.8rem, 5.6vh, 4.2rem)' }}>Congratulations to our winners! 🎉</h2>
                 <div className="mt-[4vh] space-y-[2vh]">
                   {winners.map((w) => (
                     <div key={w.position} className="flex items-center justify-between gap-6 rounded-3xl bg-white/[0.07] px-[2.4vw] py-[1.8vh] text-left ring-1 ring-white/15">
