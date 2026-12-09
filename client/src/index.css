@@ -148,6 +148,14 @@ button, [role="button"], input, a {
   100% { transform: translateY(-8vh) scale(1.1); opacity: 0; }
 }
 
+/* Printing the raffle poster: A4, white paper, keep the colours, hide the app chrome */
+@media print {
+  @page { size: A4; margin: 0; }
+  html, body { background: #fff !important; }
+  .arena-ambience, .print-hide { display: none !important; }
+  .poster { -webkit-print-color-adjust: exact; print-color-adjust: exact; width: 210mm !important; min-height: 297mm !important; }
+}
+
 /* Inline pending spinner for buttons/rows — the shared "something is
    happening" affordance across the whole app (Hosting…, Creating…, Saving…).
    Pure CSS: no image, inherits currentColor so it fits any button style. */

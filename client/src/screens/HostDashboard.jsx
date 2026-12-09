@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { useHost } from '../store/useHost.js';
 import Logo from '../components/Logo.jsx';
+import { go } from '../App.jsx';
 
 export default function HostDashboard({ onOpenBuilder, onHost }) {
   const { quizzes, loadQuizzes, createQuiz, deleteQuiz, logout, quizzesLoading, changePin, pinSaved, hostingQuizId, hostError } = useHost();
@@ -76,6 +77,17 @@ export default function HostDashboard({ onOpenBuilder, onHost }) {
           ✔ Admin PIN changed successfully.
         </div>
       )}
+
+      {/* Oscar Draw: raffle for the event */}
+      <motion.button whileTap={{ scale: 0.98 }} onClick={() => go('/host/raffle')}
+        className="mb-6 flex w-full items-center gap-4 rounded-2xl bg-gradient-to-r from-arena-gold/25 to-arena-gold/5 p-4 text-left ring-1 ring-arena-gold/40 hover:from-arena-gold/35">
+        <span className="text-4xl">🎟️</span>
+        <span className="min-w-0 flex-1">
+          <span className="block font-black text-white">Oscar Draw <span className="text-arena-gold">· Raffle</span></span>
+          <span className="block text-xs text-white/55">QR check-in, random tickets and the live prize draw</span>
+        </span>
+        <span className="text-xl font-black text-arena-gold">→</span>
+      </motion.button>
 
       {/* create */}
       <form onSubmit={create} className="mb-6 flex gap-2">

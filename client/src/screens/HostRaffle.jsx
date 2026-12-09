@@ -1,0 +1,441 @@
+// Oscar Draw - HOST REMOTE (works on a phone or a laptop):  https://<site>/#/host/raffle
+// Set up the raffle, open/close registration, SPIN, REDRAW, remove entries, back up and restore.
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
+import Logo from '../components/Logo.jsx';
+import { drawApi, downloadHostFile, autosave, padTicket, ordinalOf, GUEST_URL } from '../lib/draw.js';
+import { useRaffleLive } from '../lib/useRaffleLive.js';
+
+const ROW_LIMIT = 100;
+
+export default function HostRaffle({ onBack }) {
+  const [boot, setBoot] = useState('loading'); // loading | ready | error
+  const [bootErr, setBootErr] = useState('');
+  const [entries, setEntries] = useState([]);
+  const [history, setHistory] = useState([]);
+  const [busy, setBusy] = useState('');
+  const [toast, setToast] = useState(null);
+  const [peek, setPeek] = useState(null);       // the latest winner, shown to the host only AFTER the big screen reveals it
+  const [locked, setLocked] = useState(false);  // true while a spin is playing on the big screen
+  const [search, setSearch] = useState('');
+  const [showAll, setShowAll] = useState(false);
+  const [showSetup, setShowSetup] = useState(false);
+  const [savedAt, setSavedAt] = useState(() => { const a = autosave.load(); return a ? a.at : null; });
+  const fileRef = useRef(null);
+  const lockTimer = useRef(null);
+  const peekTimer = useRef(null);
+
+  const flash = useCallback((text, kind = 'ok') => {
+    setToast({ text, kind, id: Date.now() });
+  }, []);
+  useEffect(() => {
+    if (!toast) return undefined;
+    const t = setTimeout(() => setToast(null), 4200);
+    return () => clearTimeout(t);
+  }, [toast]);
+
+  const { state, connected, loaded } = useRaffleLive({
+    role: 'stage',
+    on: {
+      onSpin: (p) => {
+        setPeek(null);
+        setLocked(true);
+        clearTimeout(lockTimer.current); clearTimeout(peekTimer.current);
+        lockTimer.current = setTimeout(() => setLocked(false), (p.durationMs || 7000) + 1600);
+        peekTimer.current = setTimeout(() => setPeek({ label: p.label, ticket: p.ticket, name: p.name }), (p.durationMs || 7000) + 400);
+      },
+    },
+  });
+  useEffect(() => () => { clearTimeout(lockTimer.current); clearTimeout(peekTimer.current); }, []);
+
+  // Host-only data: the entry list and the draw history.
+  const refresh = useCallback(async () => {
+    try {
+      const r = await drawApi.active();
+      setEntries(r.entries || []);
+      setHistory(r.history || []);
+      setBoot('ready');
+    } catch (e) {
+      if (e.status === 401) { setBootErr('The admin PIN was not accepted. Sign out and sign in again.'); setBoot('error'); return; }
+      setBootErr(e.message || 'Could not reach the server.');
+      setBoot((b) => (b === 'ready' ? 'ready' : 'error'));
+    }
+  }, []);
+  useEffect(() => { refresh(); }, [refresh]);
+  const sig = state ? `${state.id}|${state.count}|${state.status}|${(state.winners || []).length}` : 'none';
+  useEffect(() => {
+    const t = setTimeout(refresh, 700);
+    return () => clearTimeout(t);
+  }, [sig, refresh]);
+
+  // Safety net: keep a copy of the whole raffle on THIS device every 20 s.
+  useEffect(() => {
+    if (!state || !state.id) return undefined;
+    const save = async () => {
+      try {
+        const snap = await drawApi.backup(state.id);
+        if (snap && snap.entries) { autosave.save(snap); setSavedAt(Date.now()); }
+      } catch { /* try again next time */ }
+    };
+    const t = setInterval(save, 20000);
+    const first = setTimeout(save, 3000);
+    return () => { clearInterval(t); clearTimeout(first); };
+  }, [state && state.id]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const run = async (key, fn, okText) => {
+    if (busy) return;
+    setBusy(key);
+    try {
+      const r = await fn();
+      if (okText) flash(okText);
+      return r;
+    } catch (e) {
+      flash(e.message || 'Something went wrong.', 'err');
+      return undefined;
+    } finally { setBusy(''); }
+  };
+
+  const lastWon = useMemo(() => [...history].reverse().find((h) => h.status === 'won'), [history]);
+  const prizeLabel = (pos) => (state && state.prizes.find((p) => p.position === pos)?.label) || `${ordinalOf(pos)} prize`;
+
+  const doSpin = () => run('spin', () => drawApi.spin(state.id));
+  const doRedraw = () => {
+    if (!lastWon) return;
+    if (!window.confirm(`Mark #${padTicket(lastWon.ticket)} ${lastWon.name} as NOT in the room and draw ${lastWon.label} again?`)) return;
+    run('redraw', () => drawApi.redraw(state.id));
+  };
+  const toggleReg = () => {
+    const next = state.status === 'open' ? 'closed' : 'open';
+    if (next === 'closed' && !window.confirm('Close registration? Nobody new will be able to join.')) return;
+    run('status', () => drawApi.setStatus(state.id, next), next === 'open' ? 'Registration is open' : 'Registration closed');
+  };
+  const removeEntry = (e) => {
+    if (!window.confirm(`Remove #${padTicket(e.ticket)} ${e.name} from the draw?`)) return;
+    run(`rm:${e.id}`, () => drawApi.removeEntry(state.id, e.id), 'Entry removed');
+  };
+  const restoreEntry = (e) => run(`rs:${e.id}`, () => drawApi.restoreEntry(state.id, e.id), 'Entry restored');
+
+  const download = (kind) => run(`dl:${kind}`, () => (kind === 'json'
+    ? downloadHostFile(`/api/raffle/${state.id}/backup`, 'oscar-draw-backup.json')
+    : downloadHostFile(`/api/raffle/${state.id}/csv`, 'oscar-draw-entries.csv')), 'Downloaded');
+
+  const restoreSnapshot = (snap, label) => {
+    if (!window.confirm(`Restore the raffle from ${label}? This puts back its tickets and winners.`)) return;
+    run('restore', async () => { await drawApi.restore(snap); await refresh(); }, 'Raffle restored');
+  };
+  const onPickFile = async (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    ev.target.value = '';
+    if (!f) return;
+    try { restoreSnapshot(JSON.parse(await f.text()), `the file "${f.name}"`); } catch { flash('That file is not a valid backup.', 'err'); }
+  };
+
+  const copy = async (text, what) => {
+    try { await navigator.clipboard.writeText(text); flash(`${what} copied`); } catch { flash(`Copy this: ${text}`, 'err'); }
+  };
+
+  const stageUrl = `${window.location.origin}/#/draw/stage`;
+  const auto = autosave.load();
+  const canRestoreAuto = auto && auto.snapshot && auto.snapshot.raffle
+    && (!state || state.id !== auto.snapshot.raffle.id || state.count < auto.snapshot.entries.length);
+
+  const shown = useMemo(() => {
+    const q = search.trim().toLowerCase();
+    const list = entries.filter((e) => !q || e.name.toLowerCase().includes(q) || String(e.ticket).includes(q));
+    return { list: showAll || q ? list : list.slice(0, ROW_LIMIT), total: list.length };
+  }, [entries, search, showAll]);
+
+  // ---------------------------------------------------------------- render
+  if (boot === 'loading' || !loaded) {
+    return <Shell onBack={onBack}><p className="mt-16 text-center text-white/60"><span className="arena-spinner" />Loading the draw…</p></Shell>;
+  }
+  if (boot === 'error') {
+    return (
+      <Shell onBack={onBack}>
+        <div className="mt-10 rounded-2xl bg-arena-red/15 p-5 text-center ring-1 ring-arena-red/40">
+          <p className="font-bold text-arena-red">{bootErr}</p>
+          <button onClick={() => { setBoot('loading'); refresh(); }} className="mt-4 rounded-xl bg-white/10 px-5 py-2 font-bold text-white hover:bg-white/20">Try again</button>
+        </div>
+      </Shell>
+    );
+  }
+
+  const noRaffle = !state;
+  const open = state && state.status === 'open';
+  const complete = state && state.complete;
+  const spinDisabled = !state || locked || complete || busy === 'spin' || state.count < 1;
+
+  return (
+    <Shell onBack={onBack} connected={connected}>
+      <Toast toast={toast} />
+
+      {(noRaffle || showSetup) ? (
+        <SetupForm
+          existing={!noRaffle}
+          onCancel={noRaffle ? null : () => setShowSetup(false)}
+          onCreate={async (cfg) => {
+            const r = await run('create', () => drawApi.create(cfg), 'Raffle created');
+            if (r) { setShowSetup(false); setPeek(null); await refresh(); }
+          }}
+          busy={busy === 'create'}
+          autoRestore={canRestoreAuto ? () => restoreSnapshot(auto.snapshot, 'the copy saved on this device') : null}
+          fileRef={fileRef}
+        />
+      ) : (
+        <>
+          {/* status card */}
+          <section className="rounded-3xl bg-white/[0.06] p-5 ring-1 ring-white/10">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <h2 className="truncate text-lg font-black text-white">{state.title}</h2>
+                <p className="mt-0.5 text-xs text-white/50">Tickets {state.rangeMin}–{state.rangeMax}</p>
+              </div>
+              <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-black ${open ? 'bg-arena-green/20 text-arena-green ring-1 ring-arena-green/40' : 'bg-white/10 text-white/60'}`}>
+                {open ? '● OPEN' : '■ CLOSED'}
+              </span>
+            </div>
+            <div className="mt-4 flex items-end justify-between">
+              <div>
+                <motion.div key={state.count} initial={{ scale: 1.15 }} animate={{ scale: 1 }} className="font-hud text-6xl font-black leading-none text-white">{state.count}</motion.div>
+                <div className="mt-1 text-sm font-semibold text-white/55">registered</div>
+              </div>
+              <button onClick={toggleReg} disabled={!!busy || locked}
+                className={`rounded-2xl px-5 py-3 text-base font-black disabled:opacity-50 ${open ? 'bg-white/10 text-white ring-1 ring-white/25 hover:bg-white/20' : 'bg-arena-green text-white hover:brightness-110'}`}>
+                {busy === 'status' ? <span className="arena-spinner" /> : null}{open ? 'Close registration' : 'Open registration'}
+              </button>
+            </div>
+          </section>
+
+          {/* the draw */}
+          <section className="mt-4 rounded-3xl bg-gradient-to-b from-arena-gold/20 to-white/[0.04] p-5 ring-1 ring-arena-gold/30">
+            <h3 className="text-xs font-black uppercase tracking-[0.25em] text-arena-gold">The draw</h3>
+            {complete ? (
+              <p className="mt-3 text-lg font-bold text-white">🎉 All prizes have been drawn.</p>
+            ) : (
+              <p className="mt-3 text-base font-semibold text-white/80">Next prize: <span className="font-black text-white">{state.nextPrize !== null ? prizeLabel(state.nextPrize) : '-'}</span></p>
+            )}
+            <motion.button whileTap={{ scale: spinDisabled ? 1 : 0.97 }} onClick={doSpin} disabled={spinDisabled}
+              className="mt-4 w-full rounded-3xl bg-arena-gold py-6 text-3xl font-black tracking-wide text-arena-navy shadow-2xl shadow-arena-gold/30 hover:brightness-110 disabled:opacity-40">
+              {locked ? <><span className="arena-spinner" />SPINNING…</> : busy === 'spin' ? <><span className="arena-spinner" />STARTING…</> : '🎰 SPIN'}
+            </motion.button>
+            {open && state.count > 0 && !complete && (
+              <p className="mt-2 text-center text-xs text-white/50">Registration is still open. Spinning will close it.</p>
+            )}
+
+            <AnimatePresence>
+              {peek && (
+                <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-4 rounded-2xl bg-arena-navy p-4 text-center ring-1 ring-white/15">
+                  <p className="text-xs font-bold uppercase tracking-wider text-arena-gold">{peek.label}</p>
+                  <p className="mt-1 font-hud text-4xl font-black text-white">#{padTicket(peek.ticket)}</p>
+                  <p className="mt-1 text-lg font-bold text-white">{peek.name}</p>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
+            {lastWon && (
+              <button onClick={doRedraw} disabled={!!busy || locked}
+                className="mt-4 w-full rounded-2xl bg-white/10 py-3 text-sm font-bold text-white ring-1 ring-white/20 hover:bg-white/20 disabled:opacity-40">
+                🔁 Winner not in the room? Redraw {lastWon.label}
+              </button>
+            )}
+          </section>
+
+          {/* big screen + poster */}
+          <section className="mt-4 rounded-3xl bg-white/[0.05] p-5 ring-1 ring-white/10">
+            <h3 className="text-xs font-black uppercase tracking-[0.25em] text-white/55">Big screen and QR poster</h3>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Btn onClick={() => window.open(stageUrl, '_blank', 'noopener')}>📺 Open big screen</Btn>
+              <Btn onClick={() => copy(stageUrl, 'Big-screen link')}>🔗 Copy screen link</Btn>
+              <Btn onClick={() => window.open(`${window.location.origin}/#/draw/poster`, '_blank', 'noopener')}>🖨 Print poster</Btn>
+              <Btn onClick={() => copy(GUEST_URL, 'Guest link')}>📋 Copy guest link</Btn>
+            </div>
+            <p className="mt-3 break-all text-center font-mono text-xs text-white/40">{GUEST_URL}</p>
+          </section>
+
+          {/* winners */}
+          {history.length > 0 && (
+            <section className="mt-4 rounded-3xl bg-white/[0.05] p-5 ring-1 ring-white/10">
+              <h3 className="text-xs font-black uppercase tracking-[0.25em] text-white/55">Draw log</h3>
+              <ul className="mt-3 space-y-2">
+                {history.map((h) => (
+                  <li key={h.id} className="flex items-center justify-between gap-3 text-sm">
+                    <span className="font-semibold text-white/70">{h.label}</span>
+                    <span className={`truncate font-bold ${h.status === 'won' ? 'text-white' : 'text-white/40 line-through'}`}>
+                      #{padTicket(h.ticket)} · {h.name}{h.status === 'absent' ? ' (absent)' : ''}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+
+          {/* entries */}
+          <section className="mt-4 rounded-3xl bg-white/[0.05] p-5 ring-1 ring-white/10">
+            <div className="flex items-center justify-between gap-3">
+              <h3 className="text-xs font-black uppercase tracking-[0.25em] text-white/55">Entries ({entries.filter((e) => !e.removed).length})</h3>
+            </div>
+            <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search a name or ticket number…"
+              className="mt-3 w-full rounded-xl border-2 border-white/15 bg-white/5 px-4 py-2.5 text-white outline-none placeholder:text-white/30 focus:border-arena-gold" />
+            {entries.length === 0 ? (
+              <p className="mt-4 rounded-xl border-2 border-dashed border-white/15 p-6 text-center text-sm text-white/50">Nobody has registered yet.</p>
+            ) : (
+              <ul className="mt-3 max-h-[60vh] divide-y divide-white/10 overflow-y-auto rounded-xl">
+                {shown.list.map((e) => (
+                  <li key={e.id} className="flex items-center gap-3 py-2.5">
+                    <span className="w-14 shrink-0 font-hud text-lg font-black text-arena-gold">{padTicket(e.ticket)}</span>
+                    <span className={`min-w-0 flex-1 truncate text-sm font-semibold ${e.removed ? 'text-white/35 line-through' : 'text-white'}`}>
+                      {e.name}
+                      {e.draw && e.draw.startsWith('won:') && <span className="ml-2 rounded-full bg-arena-gold px-2 py-0.5 text-[10px] font-black text-arena-navy">WON</span>}
+                      {e.draw === 'absent' && <span className="ml-2 rounded-full bg-white/15 px-2 py-0.5 text-[10px] font-bold text-white/60">ABSENT</span>}
+                    </span>
+                    {e.removed
+                      ? <button onClick={() => restoreEntry(e)} disabled={!!busy} className="rounded-lg bg-white/10 px-3 py-1 text-xs font-bold text-white hover:bg-white/20 disabled:opacity-40">Restore</button>
+                      : <button onClick={() => removeEntry(e)} disabled={!!busy} className="rounded-lg bg-arena-red/20 px-3 py-1 text-xs font-bold text-arena-red hover:bg-arena-red/40 disabled:opacity-40">Remove</button>}
+                  </li>
+                ))}
+              </ul>
+            )}
+            {!showAll && !search && shown.total > ROW_LIMIT && (
+              <button onClick={() => setShowAll(true)} className="mt-3 w-full rounded-xl bg-white/10 py-2 text-sm font-bold text-white/80 hover:bg-white/20">Show all {shown.total}</button>
+            )}
+          </section>
+
+          {/* backup */}
+          <section className="mt-4 rounded-3xl bg-white/[0.05] p-5 ring-1 ring-white/10">
+            <h3 className="text-xs font-black uppercase tracking-[0.25em] text-white/55">Backup</h3>
+            <p className="mt-2 text-xs leading-relaxed text-white/50">
+              A copy is saved on this device every 20 seconds{savedAt ? ` (last: ${new Date(savedAt).toLocaleTimeString()})` : ''}. Download a file as well before the draw, and do not redeploy the site during the event.
+            </p>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Btn onClick={() => download('json')} disabled={!!busy}>⬇ Backup file</Btn>
+              <Btn onClick={() => download('csv')} disabled={!!busy}>⬇ List (CSV)</Btn>
+              <Btn onClick={() => fileRef.current && fileRef.current.click()} disabled={!!busy}>⬆ Restore from file</Btn>
+              {canRestoreAuto && <Btn onClick={() => restoreSnapshot(auto.snapshot, 'the copy saved on this device')} disabled={!!busy} gold>↩ Restore saved copy</Btn>}
+            </div>
+            <input ref={fileRef} type="file" accept="application/json,.json" onChange={onPickFile} className="hidden" />
+          </section>
+
+          <button onClick={() => setShowSetup(true)} className="mt-6 w-full rounded-xl py-2 text-xs font-semibold text-white/35 hover:text-white/70">Start a new raffle…</button>
+        </>
+      )}
+      {/* hidden file input for the setup screen's restore button */}
+      {(noRaffle || showSetup) && <input ref={fileRef} type="file" accept="application/json,.json" onChange={onPickFile} className="hidden" />}
+    </Shell>
+  );
+}
+
+// ---------------------------------------------------------------- pieces
+function Shell({ children, onBack, connected = true }) {
+  return (
+    <div className="mx-auto min-h-screen w-full max-w-xl px-4 pb-16 pt-5">
+      <header className="mb-5 flex items-center justify-between gap-3">
+        <div className="flex min-w-0 items-center gap-3">
+          <Logo size={44} />
+          <div className="min-w-0">
+            <h1 className="truncate text-xl font-black text-white">Oscar <span className="text-arena-gold">Draw</span></h1>
+            <p className="text-xs text-white/50">Host remote {connected ? '' : '· reconnecting…'}</p>
+          </div>
+        </div>
+        <button onClick={onBack} className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold text-white/75 hover:bg-white/20">← Quizzes</button>
+      </header>
+      {children}
+    </div>
+  );
+}
+
+function Btn({ children, onClick, disabled, gold }) {
+  return (
+    <button onClick={onClick} disabled={disabled}
+      className={`rounded-xl px-3 py-3 text-sm font-bold disabled:opacity-40 ${gold ? 'bg-arena-gold text-arena-navy hover:brightness-110' : 'bg-white/10 text-white ring-1 ring-white/15 hover:bg-white/20'}`}>
+      {children}
+    </button>
+  );
+}
+
+function Toast({ toast }) {
+  return (
+    <AnimatePresence>
+      {toast && (
+        <motion.div key={toast.id} initial={{ opacity: 0, y: -12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} role="status"
+          className={`fixed left-1/2 top-3 z-50 w-[92%] max-w-md -translate-x-1/2 rounded-xl px-4 py-3 text-center text-sm font-bold shadow-2xl ${toast.kind === 'err' ? 'bg-arena-red text-white' : 'bg-arena-green text-white'}`}>
+          {toast.text}
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+function SetupForm({ onCreate, busy, existing, onCancel, autoRestore, fileRef }) {
+  const [title, setTitle] = useState('Royal Rangers Launch Draw');
+  const [prizes, setPrizes] = useState(['1st Prize', '2nd Prize', '3rd Prize']);
+  const [lo, setLo] = useState(100);
+  const [hi, setHi] = useState(999);
+  const [err, setErr] = useState('');
+
+  const submit = (e) => {
+    e.preventDefault();
+    const a = Number(lo); const b = Number(hi);
+    if (!title.trim()) return setErr('Give the raffle a title.');
+    if (!Number.isInteger(a) || !Number.isInteger(b) || b - a < 9) return setErr('The ticket range needs at least 10 numbers.');
+    if (existing && !window.confirm('Start a NEW raffle? The printed QR code will then lead guests to the new raffle instead of the current one.')) return;
+    setErr('');
+    onCreate({
+      title: title.trim(),
+      rangeMin: a, rangeMax: b,
+      prizes: prizes.map((label, i) => ({ position: i + 1, label: label.trim() || `${ordinalOf(i + 1)} Prize` })),
+      drawOrder: [3, 2, 1],
+    });
+  };
+
+  return (
+    <form onSubmit={submit} className="rounded-3xl bg-white/[0.06] p-5 ring-1 ring-white/10">
+      <h2 className="text-xl font-black text-white">{existing ? 'Start a new raffle' : 'Set up the raffle'}</h2>
+      <p className="mt-1 text-sm text-white/55">Check the details before creating. Prizes are drawn 3rd, then 2nd, then 1st.</p>
+
+      <label className="mt-5 mb-1 block text-xs font-bold uppercase tracking-wider text-white/55">Event title</label>
+      <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80}
+        className="w-full rounded-xl border-2 border-white/15 bg-white/5 px-4 py-2.5 font-semibold text-white outline-none focus:border-arena-gold" />
+
+      <label className="mt-4 mb-1 block text-xs font-bold uppercase tracking-wider text-white/55">Prizes</label>
+      <div className="space-y-2">
+        {prizes.map((p, i) => (
+          <div key={i} className="flex items-center gap-2">
+            <span className="w-10 shrink-0 text-center text-sm font-black text-arena-gold">{ordinalOf(i + 1)}</span>
+            <input value={p} maxLength={60} onChange={(e) => setPrizes((arr) => arr.map((x, j) => (j === i ? e.target.value : x)))}
+              className="min-w-0 flex-1 rounded-xl border-2 border-white/15 bg-white/5 px-3 py-2 text-white outline-none focus:border-arena-gold" />
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <div>
+          <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-white/55">First ticket</label>
+          <input type="number" inputMode="numeric" value={lo} onChange={(e) => setLo(e.target.value)} className="w-full rounded-xl border-2 border-white/15 bg-white/5 px-3 py-2 font-hud text-white outline-none focus:border-arena-gold" />
+        </div>
+        <div>
+          <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-white/55">Last ticket</label>
+          <input type="number" inputMode="numeric" value={hi} onChange={(e) => setHi(e.target.value)} className="w-full rounded-xl border-2 border-white/15 bg-white/5 px-3 py-2 font-hud text-white outline-none focus:border-arena-gold" />
+        </div>
+      </div>
+
+      {err && <p role="alert" className="mt-3 text-sm font-semibold text-arena-red">{err}</p>}
+
+      <div className="mt-5 flex gap-2">
+        {onCancel && <button type="button" onClick={onCancel} className="flex-1 rounded-xl bg-white/10 py-3 font-bold text-white/70 hover:bg-white/20">Cancel</button>}
+        <motion.button whileTap={{ scale: 0.97 }} disabled={busy} className="flex-[2] rounded-xl bg-arena-gold py-3 text-lg font-black text-arena-navy hover:brightness-110 disabled:opacity-60">
+          {busy ? <><span className="arena-spinner" />Creating…</> : 'Create raffle 🎟️'}
+        </motion.button>
+      </div>
+
+      {(autoRestore || fileRef) && (
+        <div className="mt-5 border-t border-white/10 pt-4">
+          <p className="mb-2 text-xs text-white/45">Server restarted and lost the raffle? Put it back:</p>
+          <div className="grid grid-cols-2 gap-2">
+            {autoRestore && <Btn onClick={autoRestore} gold>↩ Restore saved copy</Btn>}
+            <Btn onClick={() => fileRef.current && fileRef.current.click()}>⬆ Restore from file</Btn>
+          </div>
+        </div>
+      )}
+    </form>
+  );
+}

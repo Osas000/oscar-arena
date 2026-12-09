@@ -27,6 +27,8 @@ export default defineConfig({
         globPatterns: ['**/*.{js,css,html,png,svg,woff2,ico}'],
         // The API + Socket.IO live on the same origin; don't cache dynamic data.
         navigateFallback: 'index.html',
+        // Never answer API or live-socket requests with the cached page.
+        navigateFallbackDenylist: [/^\/api\//, /^\/socket\.io\//, /^\/healthz/],
         cleanupOutdatedCaches: true,
       },
       devOptions: { enabled: true },

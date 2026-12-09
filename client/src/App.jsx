@@ -1,5 +1,5 @@
 // OSCAR ARENA root — routes Player vs Host mode with hash routing.
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { usePlayer } from './store/usePlayer.js';
 import { useHost } from './store/useHost.js';
@@ -10,9 +10,23 @@ import HostLogin from './screens/HostLogin.jsx';
 import HostDashboard from './screens/HostDashboard.jsx';
 import QuizBuilder from './screens/QuizBuilder.jsx';
 import HostLive from './screens/HostLive.jsx';
+import DrawGuest from './screens/DrawGuest.jsx';
+
+// Oscar Draw (raffle) screens that guests never need are loaded on demand so
+// the guest phones download as little as possible.
+const DrawStage = lazy(() => import('./screens/DrawStage.jsx'));
+const DrawPoster = lazy(() => import('./screens/DrawPoster.jsx'));
+const HostRaffle = lazy(() => import('./screens/HostRaffle.jsx'));
+
+const loadingScreen = (
+  <div className="flex min-h-screen items-center justify-center text-white/60"><span className="arena-spinner" />Loading…</div>
+);
 
 function parseRoute() {
   const parts = (window.location.hash || '#/').replace(/^#\//, '').split('/').filter(Boolean);
+  // The permanent printed QR code opens https://<site>/draw (no hash): that is the guest page.
+  const onDrawPath = window.location.pathname.replace(/\/+$/, '') === '/draw';
+  if (onDrawPath && !parts.length) return { mode: 'draw', sub: '', param: '' };
   return { mode: parts[0] || 'landing', sub: parts[1] || '', param: parts[2] || '' };
 }
 
@@ -69,6 +83,13 @@ export default function App() {
       return <PlayerJoin onBack={() => go('/')} />;
     }
 
+    // ------------------------- OSCAR DRAW (raffle) ------------------------
+    if (route.mode === 'draw') {
+      if (route.sub === 'stage') return <Suspense fallback={loadingScreen}><DrawStage /></Suspense>;
+      if (route.sub === 'poster') return <Suspense fallback={loadingScreen}><DrawPoster /></Suspense>;
+      return <DrawGuest />;
+    }
+
     // -------------------------------- HOST --------------------------------
     if (route.mode === 'host') {
       // Restoring from a live session (refresh / airplane-mode recovery): show
@@ -93,6 +114,10 @@ export default function App() {
             onHost={(id) => { host.hostGame(id).then(() => go('/host/live')).catch(() => go('/host')); }}
           />
         );
+      }
+
+      if (route.sub === 'raffle') {
+        return <Suspense fallback={loadingScreen}><HostRaffle onBack={() => go('/host')} /></Suspense>;
       }
 
       if (host.live && host.phase !== 'idle') {
