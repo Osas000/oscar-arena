@@ -103,3 +103,8 @@ NOT RE-VERIFIED BY ME THIS CHAT: host remote screen at 390 (login + create/open/
 ## LIVE POINTER (newest, chat 4, 2026-12-09)
 LAST DONE: raffle client built + linted + committed (branch feature/raffle, HEAD 9d71914); 22/22 server tests; quiz smoke OK; stage + guest screenshots captured.
 NEXT: (a) screenshots of host remote (390), poster (A4 print preview), guest ticket + YOU WON, final winners view, 360/768/4K. (b) hardening of draw:spin early-leak (risk 2). (c) Phase 4 polish pass: Landing, PlayerJoin, PlayerGame, HostLogin, HostDashboard, HostLive, QuizBuilder (use edit_block/write_file, NEVER PowerShell string replace on files with emoji). (d) Phase 5: load test again + browser e2e on whole flow. (e) Owner review; deploy to Render ONLY on owner yes (merge feature/raffle to main). seed-quizzes.json modification + .bak are NOT mine: leave alone.
+
+### CHAT 4b (2026-12-09, continued)
+PROVEN in a real browser by me: guest page at 360x740 via the real form: typed name, JOIN -> ticket card (number, name, 'Keep this screen open', live 'N people have joined') looks good. Removed the other 8 entries, host-API SPIN: guest tab showed 'YOU WON' after the reveal (text wait = pass; only that phone was told). Screenshot of YOU WON not yet captured.
+INCIDENT: Playwright + Desktop Commander tools hung ~15 min (4 min timeouts) right after that; they came back later. If it recurs: owner restarts Claude Desktop.
+STILL TO DO: host remote 390, poster, YOU WON screenshot, final winners view, 768/4K, Phase 4 polish.
