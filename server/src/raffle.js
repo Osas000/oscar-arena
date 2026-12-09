@@ -126,6 +126,17 @@ const broadcast = (id) => {
   emit(rooms.stage(id), 'raffle:state', st);
 };
 
+// While 500 guests are registering, pushing the full state to every phone after
+// EACH registration would be O(n^2). Registrations are batched into one push per
+// 400 ms; status changes, removals and draw reveals still go out immediately.
+const bcTimers = new Map();
+function scheduleBroadcast(id, ms = 400) {
+  if (bcTimers.has(id)) return;
+  const t = setTimeout(() => { bcTimers.delete(id); broadcast(id); }, ms);
+  if (t.unref) t.unref();
+  bcTimers.set(id, t);
+}
+
 // ----------------------------------------------------------------- create
 export function createRaffle({ title, rangeMin = 100, rangeMax = 999, prizes, drawOrder } = {}) {
   const t = String(title || '').replace(/\s+/g, ' ').trim();
@@ -196,7 +207,7 @@ export function register({ raffleId, name, token, hp } = {}) {
       .run(id, raffle.id, clean, ticket, tok);
     return { id, name: clean, ticket, token: tok };
   })();
-  broadcast(raffle.id);
+  scheduleBroadcast(raffle.id);
   return { entry, existing: false, state: publicState(raffle.id) };
 }
 
@@ -232,7 +243,7 @@ export function claim({ name, ticket, token } = {}) {
     db.prepare('INSERT INTO raffle_entries (id, raffle_id, name, ticket, token) VALUES (?, ?, ?, ?, ?)').run(id, raffle.id, clean, t, token);
     return { id, name: clean, ticket: t, token };
   })();
-  broadcast(raffle.id);
+  scheduleBroadcast(raffle.id);
   return { entry, existing: false, state: publicState(raffle.id) };
 }
 
@@ -271,7 +282,7 @@ export function restoreEntry(raffleId, entryId) {
 }
 
 // -------------------------------------------------------------------- draw
-const SPIN_MS = 7000;
+const SPIN_MS = Number(process.env.DRAW_SPIN_MS) || 7000; // reel length on the big screen (env override is for tests)
 
 function runDraw(raffleId, position, durationMs) {
   const raffle = getRaffle(raffleId);

@@ -121,8 +121,9 @@ app.post('/api/sessions', hostAuth, (req, res) => {
 raffle.setRaffleEmitter((room, event, payload) => io.to(room).emit(event, payload));
 app.set('trust proxy', 1);
 
-// Generous per-IP limit: a whole church hall shares ONE wifi IP, so this only
-// stops a runaway script, never a real crowd (600 requests/min per IP).
+// Generous per-IP limit: a whole church hall shares ONE wifi IP and each guest
+// page makes ~3 requests, so this only stops a runaway script, never a real
+// crowd (6000 requests/min per IP).  Load-tested with 500 guests.  [S-ARENA]
 const hits = new Map();
 const drawLimit = (req, res, next) => {
   const now = Date.now();
@@ -131,7 +132,7 @@ const drawLimit = (req, res, next) => {
   if (now - rec.t > 60000) { rec.n = 0; rec.t = now; }
   rec.n += 1;
   hits.set(k, rec);
-  if (rec.n > 600) return res.status(429).json({ ok: false, error: 'Too many requests, wait a moment.' });
+  if (rec.n > 6000) return res.status(429).json({ ok: false, error: 'Too many requests, wait a moment.' });
   next();
 };
 setInterval(() => { const cut = Date.now() - 120000; for (const [k, v] of hits) if (v.t < cut) hits.delete(k); }, 60000).unref();
