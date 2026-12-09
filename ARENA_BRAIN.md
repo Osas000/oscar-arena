@@ -138,3 +138,5 @@ NOT CHECKED: 4K REGISTER view (QR + counter) and 4K SPIN reel (shots only cover 
 ## LIVE POINTER (newest, chat 7, 2026-12-09)
 LAST DONE: stage sized for 4K/768 and committed on feature/raffle.
 NEXT: (c) Phase 4 polish: Landing, PlayerJoin, PlayerGame, HostLogin, HostDashboard, HostLive, QuizBuilder (edit_block/write_file only); (d) Phase 5: 500-guest load test again (stress/draw-load.mjs) + whole-flow browser e2e + quiz e2e-smoke; (e) owner review, deploy only on owner yes. Batched owner questions at the very end: early-leak stage-key yes/no; print one A4 poster and scan it.
+### CHAT 7 RESULT 2 (Phase 5 re-proof, after the stage/poster edits) (Claude)
+RUN: server tests raffle + raffle-http + engine = 22/22 PASS. stress/draw-load.mjs --guests 500 --spread 12000: registered 500, unique 500, in range, 0 failures, p50 8 / p95 28 / p99 51 ms, counter 500, 500 sockets, rss 121 MB, spin ok. server/test/e2e-smoke.js = E2E-OK (Alpha 2000, Bravo 1000). Same caveats as Phase 1b (arrivals spread, loopback, one process). NOT re-run against Render.
