@@ -121,3 +121,20 @@ STRAY SERVER: a test server is still listening on port 8080 (pid 4004, temp DB).
 ## LIVE POINTER (newest, chat 5, 2026-12-09)
 LAST DONE: poster one-page fix committed on feature/raffle. Host remote at 390 and guest YOU WON seen OK in chat 4c.
 NEXT: (a) final winners view + 768 + 4K screenshots; (b) harden draw:spin early-leak (risk 2); (c) Phase 4 polish: Landing, PlayerJoin, PlayerGame, HostLogin, HostDashboard, HostLive, QuizBuilder (edit_block/write_file only, never PowerShell string replace on emoji files); (d) Phase 5: 500-guest load test again + whole-flow browser e2e; (e) owner review, deploy to Render ONLY on owner yes. seed-quizzes.json + .bak are NOT mine: never commit them.
+
+
+### CHAT 6 INTENT (2026-12-09 evening, shell OK) (Claude)
+Path note: repo is at C:\Users\LENOVO\Pictures\RoyalRangersApp\quiz-arena (relative paths resolve to System32; always use the absolute path).
+DECISION (risk 2, early leak of draw:spin): NOT hardening now. Reason: stage is a public no-PIN page on the church laptop; a stage key in the URL would make the big screen silently fail to spin if the owner types the plain address on the day, which is a worse failure than a technical guest seeing the winner ~7 s early (the server already picked; nothing can be changed by seeing it). Owner question batched for the end: accept this, or want a stage-key link?
+TASK NOW: (a) screenshots: final winners view, 768, 4K; then Phase 4 polish.
+
+
+### CHAT 7 RESULT (2026-12-09 evening, shell OK) (Claude)
+RECOVERED: chat 6 was cut off mid-edit. Its edits to DrawStage.jsx (final winners view: width min(92vw,150vh), names wrap instead of ellipsis) were uncommitted; kept. It had also decided NOT to harden the draw:spin early-leak (see CHAT 6 INTENT; owner question batched for the end).
+DONE: 4K/768 fix. Doubled the rem MAX of all 24 other clamp() font sizes in DrawStage.jsx (the vh MIN/preferred values unchanged, so 1080p looks the same; caps just no longer stop growth on a 2160-tall screen). File checked as clean UTF-8 (no mojibake).
+RUN: client build OK, lint 0 errors. Fresh server (port 8093, temp DB) + server/test/qa-draw-shots.mjs: 3 draws OK. Looked at screenshots: 1920 last reveal OK (no overlap), 1920/3840 final winners view OK (long names 'David Ogbebor 19' fit on one line at 4K), 768 winners view OK (long names wrap to 2 lines, nothing cut). Header buttons (Enable sound / Full screen) stay small at 4K: host-only, left as is.
+NOT CHECKED: 4K REGISTER view (QR + counter) and 4K SPIN reel (shots only cover reveal/final); real hall screen; sound.
+
+## LIVE POINTER (newest, chat 7, 2026-12-09)
+LAST DONE: stage sized for 4K/768 and committed on feature/raffle.
+NEXT: (c) Phase 4 polish: Landing, PlayerJoin, PlayerGame, HostLogin, HostDashboard, HostLive, QuizBuilder (edit_block/write_file only); (d) Phase 5: 500-guest load test again (stress/draw-load.mjs) + whole-flow browser e2e + quiz e2e-smoke; (e) owner review, deploy only on owner yes. Batched owner questions at the very end: early-leak stage-key yes/no; print one A4 poster and scan it.
