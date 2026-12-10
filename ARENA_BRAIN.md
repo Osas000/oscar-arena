@@ -140,3 +140,11 @@ LAST DONE: stage sized for 4K/768 and committed on feature/raffle.
 NEXT: (c) Phase 4 polish: Landing, PlayerJoin, PlayerGame, HostLogin, HostDashboard, HostLive, QuizBuilder (edit_block/write_file only); (d) Phase 5: 500-guest load test again (stress/draw-load.mjs) + whole-flow browser e2e + quiz e2e-smoke; (e) owner review, deploy only on owner yes. Batched owner questions at the very end: early-leak stage-key yes/no; print one A4 poster and scan it.
 ### CHAT 7 RESULT 2 (Phase 5 re-proof, after the stage/poster edits) (Claude)
 RUN: server tests raffle + raffle-http + engine = 22/22 PASS. stress/draw-load.mjs --guests 500 --spread 12000: registered 500, unique 500, in range, 0 failures, p50 8 / p95 28 / p99 51 ms, counter 500, 500 sockets, rss 121 MB, spin ok. server/test/e2e-smoke.js = E2E-OK (Alpha 2000, Bravo 1000). Same caveats as Phase 1b (arrivals spread, loopback, one process). NOT re-run against Render.
+
+### CHAT 7 RESULT 3 (Phase 4 polish, first part) (Claude)
+DONE: HostDashboard.jsx. (1) quiz titles wrap (were truncated: 'Do the Street Media S...'); (2) Edit/Host/Delete now share one row at 390px (Delete was alone on its own row); (3) DELETE NEEDED NO CONFIRMATION (one stray tap on the X deleted a quiz). Now two-tap: 1st tap arms a red 'Delete?', 2nd tap within 3 s deletes, otherwise reverts to the X.
+RUN: client build OK, lint 0 errors, 0 page errors at 390 and 768. server/test/qa-delete-confirm.mjs PASS (armed label 'Delete?', quiz still present after 1 tap, reverts after 3.4 s, arm+confirm deletes). server/test/qa-screens.mjs = screenshots of landing, player join, host login, dashboard, quiz builder, host raffle at 390 + 768 into test/qa-artifacts/screens.
+LOOKED AT AND LEFT ALONE (looked fine at 390): landing, host raffle setup, quiz builder. NOT YET LOOKED AT: player join, host login, PlayerGame, HostLive, and anything at 768.
+
+## LIVE POINTER (newest, chat 7, 2026-12-10)
+LAST DONE: dashboard polish committed. NEXT: look at the remaining screenshots (player join, host login, 768 set; PlayerGame + HostLive need a live game to capture), fix real defects only; then Rangers/church audit in OSCAR_BRAIN.md (entry 364 / pointer 230); then (e) owner review. Owner questions still open: early-leak stage-key yes/no; print + scan one A4 poster.

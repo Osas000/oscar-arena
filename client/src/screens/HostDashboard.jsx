@@ -50,6 +50,17 @@ export default function HostDashboard({ onOpenBuilder, onHost }) {
     try { await deleteQuiz(id); } finally { setDeletingId(null); }
   };
 
+  // Two-tap delete: first tap arms it ("Delete?"), second tap within 3 s deletes. Protects against stray taps.
+  const [confirmId, setConfirmId] = useState(null);
+  useEffect(() => {
+    if (confirmId === null) return undefined;
+    const t = setTimeout(() => setConfirmId(null), 3000);
+    return () => clearTimeout(t);
+  }, [confirmId]);
+  const askRemove = (id) => {
+    if (confirmId === id) { setConfirmId(null); remove(id); } else setConfirmId(id);
+  };
+
   return (
     <div className="min-h-screen px-4 py-6">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
@@ -114,8 +125,8 @@ export default function HostDashboard({ onOpenBuilder, onHost }) {
         {quizzes.map((q, i) => (
           <motion.div key={q.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
             className="flex flex-wrap items-center gap-2 rounded-2xl bg-white/5 p-4 sm:gap-3">
-            <div className="min-w-0 flex-1 basis-40">
-              <div className="truncate font-bold text-white">{q.title}</div>
+            <div className="min-w-0 basis-full sm:flex-1 sm:basis-40">
+              <div className="break-words font-bold leading-snug text-white">{q.title}</div>
               <div className="text-xs text-white/50">{q.questionCount} question{q.questionCount === 1 ? '' : 's'}</div>
             </div>
             <button onClick={() => onOpenBuilder(q.id)} disabled={hostingQuizId !== null}
@@ -127,9 +138,10 @@ export default function HostDashboard({ onOpenBuilder, onHost }) {
               className={`rounded-lg px-3 py-1.5 text-sm font-bold text-arena-navy ${hostingQuizId === q.id ? 'bg-arena-gold' : 'bg-arena-gold hover:brightness-110'} disabled:opacity-60`}>
               {hostingQuizId === q.id ? <><span className="arena-spinner" />Hosting…</> : 'Host ▶'}
             </motion.button>
-            <button onClick={() => remove(q.id)} disabled={deletingId !== null || hostingQuizId !== null}
-              className="rounded-lg bg-arena-red/20 px-2.5 py-1.5 text-sm text-arena-red hover:bg-arena-red/40 disabled:opacity-40" title="Delete quiz">
-              {deletingId === q.id ? <span className="arena-spinner" /> : '✕'}
+            <button onClick={() => askRemove(q.id)} disabled={deletingId !== null || hostingQuizId !== null}
+              className={`rounded-lg px-2.5 py-1.5 text-sm font-bold disabled:opacity-40 ${confirmId === q.id ? 'bg-arena-red text-white' : 'bg-arena-red/20 text-arena-red hover:bg-arena-red/40'}`}
+              title="Delete quiz" aria-label={confirmId === q.id ? 'Confirm delete quiz' : 'Delete quiz'}>
+              {deletingId === q.id ? <span className="arena-spinner" /> : confirmId === q.id ? 'Delete?' : '✕'}
             </button>
           </motion.div>
         ))}
