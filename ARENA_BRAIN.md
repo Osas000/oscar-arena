@@ -148,3 +148,8 @@ LOOKED AT AND LEFT ALONE (looked fine at 390): landing, host raffle setup, quiz 
 
 ## LIVE POINTER (newest, chat 7, 2026-12-10)
 LAST DONE: dashboard polish committed. NEXT: look at the remaining screenshots (player join, host login, 768 set; PlayerGame + HostLive need a live game to capture), fix real defects only; then Rangers/church audit in OSCAR_BRAIN.md (entry 364 / pointer 230); then (e) owner review. Owner questions still open: early-leak stage-key yes/no; print + scan one A4 poster.
+
+### CHAT 7 RESULT 4 - DEPLOY (owner said yes 2026-12-10) (Claude)
+DONE: pushed feature/raffle to origin/main as a fast-forward (e1e9cd1..8cac53f). Pre-checks: main was a clean ancestor; npm ci --dry-run OK (lockfile in sync); Dockerfile builds the client itself; seed-quizzes.json identical on both sides; uncommitted seed-quizzes.json (+.bak) untouched. Local main branch moved to 8cac53f.
+NOT VERIFIED: that Render finished the build. From this PC three checks timed out and one said 'Unable to connect' (internet itself fine). Likely mid-build/cold start, but UNPROVEN. Render free resets its database on every restart, so any quizzes made only on the live site are wiped by this deploy; the committed seed quizzes come back.
+NEXT: confirm https://oscar-arena.onrender.com/api/draw/state returns JSON and /draw opens; if not live after ~10 min, owner checks Render dashboard > oscar-arena > Events/Logs. Then one real-phone test of /draw, print poster. If the build FAILED: roll back with git push origin e1e9cd1:main --force-with-lease (owner yes first).
