@@ -246,6 +246,8 @@ export function claim({ name, ticket, token } = {}) {
   if (!validToken(token)) throw new RaffleError('BAD_INPUT', 'Could not restore the ticket.');
   const have = db.prepare('SELECT * FROM raffle_entries WHERE raffle_id = ? AND token = ?').get(raffle.id, token);
   if (have) return { entry: entryView(have), existing: true, state: publicState(raffle.id) };
+  // Claiming is only for a server that lost its data. If this phone is still on an earlier draw here, this is a NEW draw: sign up afresh.
+  if (db.prepare('SELECT 1 FROM raffle_entries WHERE token = ?').get(token)) throw new RaffleError('CLAIM_TAKEN', 'That ticket was for an earlier draw.');
   if (raffle.status !== 'open') throw new RaffleError('CLOSED', 'Registration is closed.');
   const t = Number(ticket);
   if (!Number.isInteger(t) || t < raffle.range_min || t > raffle.range_max) throw new RaffleError('CLAIM_TAKEN', 'That ticket is not available.');

@@ -210,7 +210,10 @@ export default function HostRaffle({ onBack }) {
           <section className="mt-4 rounded-3xl bg-gradient-to-b from-arena-gold/20 to-white/[0.04] p-5 ring-1 ring-arena-gold/30">
             <h3 className="text-xs font-black uppercase tracking-[0.25em] text-arena-gold">The draw</h3>
             {complete ? (
-              <p className="mt-3 text-lg font-bold text-white">🎉 All prizes have been drawn.</p>
+              <>
+                <p className="mt-3 text-lg font-bold text-white">🎉 All prizes have been drawn.</p>
+                <button onClick={() => { setShowSetup(true); window.scrollTo(0, 0); }} className="mt-3 w-full rounded-2xl bg-arena-green py-3 text-base font-black text-white hover:brightness-110">Start a new draw</button>
+              </>
             ) : (
               <p className="mt-3 text-base font-semibold text-white/80">Next prize: <span className="font-black text-white">{state.nextPrize !== null ? prizeLabel(state.nextPrize) : '-'}</span></p>
             )}
@@ -315,7 +318,7 @@ export default function HostRaffle({ onBack }) {
             <input ref={fileRef} type="file" accept="application/json,.json" onChange={onPickFile} className="hidden" />
           </section>
 
-          <button onClick={() => setShowSetup(true)} className="mt-6 w-full rounded-xl py-2 text-xs font-semibold text-white/35 hover:text-white/70">Start a new raffle…</button>
+          <button onClick={() => { setShowSetup(true); window.scrollTo(0, 0); }} className="mt-6 w-full rounded-xl py-2 text-sm font-bold text-white/70 ring-1 ring-white/20 hover:text-white">Start a new raffle…</button>
         </>
       )}
       {/* hidden file input for the setup screen's restore button */}

@@ -66,7 +66,18 @@ export default function DrawStage() {
   }, []);
 
   const enableSound = () => { initAudio(); setSoundOn(true); playReveal(); };
-  const goFullscreen = () => { try { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); } catch { /* ignore */ } };
+  const [isFull, setIsFull] = useState(false);
+  useEffect(() => {
+    const sync = () => setIsFull(Boolean(document.fullscreenElement));
+    document.addEventListener('fullscreenchange', sync);
+    return () => document.removeEventListener('fullscreenchange', sync);
+  }, []);
+  const toggleFullscreen = () => {
+    try {
+      const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+      p?.catch?.(() => {});
+    } catch { /* ignore */ }
+  };
 
   const prizeLabel = (pos) => (state && state.prizes.find((p) => p.position === pos)?.label) || `${ordinalOf(pos)} prize`;
   const winners = state ? [...(state.winners || [])].sort((a, b) => a.position - b.position) : [];
@@ -89,7 +100,7 @@ export default function DrawStage() {
         </div>
         <div className="flex items-center gap-2 opacity-30 transition-opacity hover:opacity-100">
           {!soundOn && <button onClick={enableSound} className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold text-white">🔈 Enable sound</button>}
-          <button onClick={goFullscreen} className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold text-white">⛶ Full screen</button>
+          <button onClick={toggleFullscreen} className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold text-white">⛶ {isFull ? 'Exit full screen' : 'Full screen'}</button>
         </div>
       </header>
 

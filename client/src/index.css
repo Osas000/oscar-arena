@@ -26,6 +26,8 @@ body {
   margin: 0;
   font-family: 'Inter', system-ui, sans-serif;
   background: radial-gradient(1200px 600px at 50% -10%, #14306b 0%, var(--qa-navy) 45%, var(--qa-navy-deep) 100%);
+  /* keep one steady backdrop while scrolling (it used to band and repeat) */
+  background-attachment: fixed;
   color: var(--qa-text);
   overflow-x: hidden;
   /* Keep the app usable when the browser rotates or the URL bar resizes */
