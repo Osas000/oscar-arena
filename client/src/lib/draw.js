@@ -4,7 +4,11 @@ import { useHost } from '../store/useHost.js';
 // The ONE permanent address printed in the QR code. It has no raffle id in it:
 // the server sends everyone to the newest raffle, so a printed poster never
 // goes stale.  Override at build time with VITE_PUBLIC_URL only if the site moves.
-export const SITE_URL = (import.meta.env.VITE_PUBLIC_URL || 'https://oscar-arena.onrender.com').replace(/\/$/, '');
+// OFFLINE/LAN RUN (owner, 2026-12-16): when the app is opened from a private address (this laptop, a hotspot or the hall wifi
+// with no internet) the QR, poster and short link must point to THAT address, not to Render. On Render nothing changes.
+const LOCAL_HOST = /^(localhost|127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|169\.254\.)/;
+const ON_LAN = typeof window !== 'undefined' && LOCAL_HOST.test(window.location.hostname || '');
+export const SITE_URL = (import.meta.env.VITE_PUBLIC_URL || (ON_LAN ? window.location.origin : 'https://oscar-arena.onrender.com')).replace(/\/$/, '');
 export const GUEST_URL = `${SITE_URL}/draw`;
 
 export class DrawError extends Error {
