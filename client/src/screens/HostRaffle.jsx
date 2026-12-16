@@ -19,7 +19,8 @@ export default function HostRaffle({ onBack }) {
   const [locked, setLocked] = useState(false);  // true while a spin is playing on the big screen
   const [search, setSearch] = useState('');
   const [showAll, setShowAll] = useState(false);
-  const [showSetup, setShowSetup] = useState(false);
+  const [showSetup, setShowSetupState] = useState(() => { try { return sessionStorage.getItem('oscar-new-draw') === '1'; } catch { return false; } });
+  const setShowSetup = (v) => { setShowSetupState(v); try { if (v) sessionStorage.setItem('oscar-new-draw', '1'); else sessionStorage.removeItem('oscar-new-draw'); } catch { /* private mode */ } };
   const [savedAt, setSavedAt] = useState(() => { const a = autosave.load(); return a ? a.at : null; });
   const fileRef = useRef(null);
   const lockTimer = useRef(null);

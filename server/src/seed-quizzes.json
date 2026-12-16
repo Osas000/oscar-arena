@@ -576,5 +576,370 @@
         ]
       }
     ]
+  },
+  {
+    "title": "Tricky Bible Challenge",
+    "questions": [
+      {
+        "type": "mc",
+        "prompt": "In Genesis 7:2, how did Noah take the clean animals?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "By sevens",
+            "correct": true
+          },
+          {
+            "text": "By twos",
+            "correct": false
+          },
+          {
+            "text": "By threes",
+            "correct": false
+          },
+          {
+            "text": "By tens",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Who lived the longest in the Bible?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Adam",
+            "correct": false
+          },
+          {
+            "text": "Noah",
+            "correct": false
+          },
+          {
+            "text": "Jared",
+            "correct": false
+          },
+          {
+            "text": "Methuselah",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Who actually shaved off Samson’s hair?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Delilah herself",
+            "correct": false
+          },
+          {
+            "text": "A Philistine king",
+            "correct": false
+          },
+          {
+            "text": "A man Delilah called",
+            "correct": true
+          },
+          {
+            "text": "Samson’s servant",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "How many days had Lazarus been in the tomb when Jesus came?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Three",
+            "correct": false
+          },
+          {
+            "text": "Two",
+            "correct": false
+          },
+          {
+            "text": "Seven",
+            "correct": false
+          },
+          {
+            "text": "Four",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "On which day did God make the sun, moon and stars?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "First",
+            "correct": false
+          },
+          {
+            "text": "Second",
+            "correct": false
+          },
+          {
+            "text": "Fourth",
+            "correct": true
+          },
+          {
+            "text": "Sixth",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Who was chosen to replace Judas?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Matthias",
+            "correct": true
+          },
+          {
+            "text": "Barnabas",
+            "correct": false
+          },
+          {
+            "text": "Silas",
+            "correct": false
+          },
+          {
+            "text": "Stephen",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Which king saw the writing on the wall?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Nebuchadnezzar",
+            "correct": false
+          },
+          {
+            "text": "Darius",
+            "correct": false
+          },
+          {
+            "text": "Cyrus",
+            "correct": false
+          },
+          {
+            "text": "Belshazzar",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "How many times did Moses strike the rock in Numbers 20?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Once",
+            "correct": false
+          },
+          {
+            "text": "Three times",
+            "correct": false
+          },
+          {
+            "text": "Seven times",
+            "correct": false
+          },
+          {
+            "text": "Twice",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "What was the name of the servant whose ear Peter cut off?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Malachi",
+            "correct": false
+          },
+          {
+            "text": "Malchus",
+            "correct": true
+          },
+          {
+            "text": "Cornelius",
+            "correct": false
+          },
+          {
+            "text": "Demas",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Who besides Elijah went to God without dying?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Moses",
+            "correct": false
+          },
+          {
+            "text": "Enoch",
+            "correct": true
+          },
+          {
+            "text": "Elisha",
+            "correct": false
+          },
+          {
+            "text": "Abraham",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "How many stones did David pick up to face Goliath?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "One",
+            "correct": false
+          },
+          {
+            "text": "Three",
+            "correct": false
+          },
+          {
+            "text": "Five",
+            "correct": true
+          },
+          {
+            "text": "Seven",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Where were the disciples first called Christians?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Jerusalem",
+            "correct": false
+          },
+          {
+            "text": "Antioch",
+            "correct": true
+          },
+          {
+            "text": "Rome",
+            "correct": false
+          },
+          {
+            "text": "Corinth",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Which of these books never mentions God by name?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Esther",
+            "correct": true
+          },
+          {
+            "text": "Ruth",
+            "correct": false
+          },
+          {
+            "text": "Jonah",
+            "correct": false
+          },
+          {
+            "text": "Obadiah",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Whose donkey spoke to him?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Balak",
+            "correct": false
+          },
+          {
+            "text": "Gideon",
+            "correct": false
+          },
+          {
+            "text": "Balaam",
+            "correct": true
+          },
+          {
+            "text": "Saul",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Who was the mother of John the Baptist?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Anna",
+            "correct": false
+          },
+          {
+            "text": "Martha",
+            "correct": false
+          },
+          {
+            "text": "Hannah",
+            "correct": false
+          },
+          {
+            "text": "Elizabeth",
+            "correct": true
+          }
+        ]
+      }
+    ]
   }
 ]
