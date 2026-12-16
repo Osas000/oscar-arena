@@ -152,7 +152,13 @@ app.get('/api/draw/state', drawLimit, raffleRoute(() => {
   const r = raffle.getActive();
   return { state: r ? raffle.publicState(r.id) : null };
 }));
-app.post('/api/draw/register', drawLimit, raffleRoute((req) => raffle.register(req.body || {})));
+// The guest's own address: the relay passes it in x-guest-ip, direct visitors come first in x-forwarded-for.
+// IPv6 is cut to the /64 so one phone's rotating addresses count as one.
+const guestIp = (req) => {
+  const ip = String(req.headers['x-guest-ip'] || req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
+  return ip.includes(':') ? ip.split(':').slice(0, 4).join(':') : ip;
+};
+app.post('/api/draw/register', drawLimit, raffleRoute((req) => raffle.register({ ...(req.body || {}), ip: guestIp(req) })));
 app.post('/api/draw/lookup', drawLimit, raffleRoute((req) => raffle.lookup(req.body || {})));
 app.post('/api/draw/claim', drawLimit, raffleRoute((req) => raffle.claim(req.body || {})));
 

@@ -171,6 +171,9 @@ export function createRaffle({ title, rangeMin = 100, rangeMax = 999, prizes, dr
 }
 
 // ------------------------------------------------------------- registration
+// Older databases lack the column; adding it twice just throws, which is fine.
+try { db.exec('ALTER TABLE raffle_entries ADD COLUMN device_key TEXT'); } catch { /* already there */ }
+
 function pickFreeTicket(raffle) {
   const used = new Set(db.prepare('SELECT ticket FROM raffle_entries WHERE raffle_id = ?').all(raffle.id).map((r) => r.ticket));
   const free = [];
@@ -186,7 +189,7 @@ const entryView = (e) => ({ id: e.id, name: e.name, ticket: e.ticket, token: e.t
  * the SAME ticket. Runs in one transaction so two guests can never get the same
  * number.
  */
-export function register({ raffleId, name, token, hp } = {}) {
+export function register({ raffleId, name, token, hp, device, ip } = {}) {
   if (hp) throw new RaffleError('BAD_INPUT', 'Could not register. Please try again.'); // honeypot
   const raffle = raffleId ? getRaffle(raffleId) : getActive();
   if (!raffle) throw new RaffleError('NO_RAFFLE', 'The raffle has not started yet.');
@@ -199,12 +202,24 @@ export function register({ raffleId, name, token, hp } = {}) {
   }
   if (raffle.status !== 'open') throw new RaffleError('CLOSED', 'Registration is closed.');
   const clean = cleanName(name);
+  // One name once, and one phone once even from a second browser (same network address + same screen).
+  const same = (s) => String(s).toLowerCase().replace(/\s+/g, ' ').trim();
+  const live = db.prepare('SELECT name, device_key FROM raffle_entries WHERE raffle_id = ? AND removed = 0').all(raffle.id);
+  const deviceKey = device && ip
+    ? crypto.createHash('sha256').update(`${ip}|${String(device).slice(0, 120)}`).digest('hex')
+    : null;
+  if (deviceKey && live.some((e) => e.device_key === deviceKey)) {
+    throw new RaffleError('DEVICE_USED', 'This phone already has a ticket. If that is wrong, please see the host.');
+  }
+  if (live.some((e) => same(e.name) === same(clean))) {
+    throw new RaffleError('NAME_USED', 'That name has already joined. If that is another person, add your surname.');
+  }
 
   const entry = db.transaction(() => {
     const ticket = pickFreeTicket(raffle);
     const id = uuid();
-    db.prepare('INSERT INTO raffle_entries (id, raffle_id, name, ticket, token) VALUES (?, ?, ?, ?, ?)')
-      .run(id, raffle.id, clean, ticket, tok);
+    db.prepare('INSERT INTO raffle_entries (id, raffle_id, name, ticket, token, device_key) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(id, raffle.id, clean, ticket, tok, deviceKey);
     return { id, name: clean, ticket, token: tok };
   })();
   scheduleBroadcast(raffle.id);

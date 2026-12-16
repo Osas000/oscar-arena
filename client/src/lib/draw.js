@@ -32,10 +32,20 @@ async function call(path, { method = 'GET', body, admin = false, retries = 0 } =
   throw lastErr;
 }
 
+// What the screen looks like is the same in every browser on one phone; the server pairs it with the network address.
+function deviceShape() {
+  try {
+    const s = window.screen;
+    const sides = [s.width, s.height].sort((a, b) => a - b).join('x');
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    return `${sides}|${Math.round((window.devicePixelRatio || 1) * 10)}|${zone}|${navigator.maxTouchPoints || 0}`;
+  } catch { return ''; }
+}
+
 export const drawApi = {
   // public
   state: () => call('/api/draw/state', { retries: 2 }),
-  register: (name, token, hp = '') => call('/api/draw/register', { method: 'POST', body: { name, token, hp }, retries: 3 }),
+  register: (name, token, hp = '') => call('/api/draw/register', { method: 'POST', body: { name, token, hp, device: deviceShape() }, retries: 3 }),
   lookup: (token) => call('/api/draw/lookup', { method: 'POST', body: { token }, retries: 2 }),
   claim: (name, ticket, token) => call('/api/draw/claim', { method: 'POST', body: { name, ticket, token }, retries: 2 }),
   // host

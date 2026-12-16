@@ -11,8 +11,10 @@ import App from './App.jsx';
 registerSW({ immediate: true });
 let refreshing = false;
 if ('serviceWorker' in navigator) {
+  // A first visit also fires controllerchange; reloading then wiped the name a guest was typing.
+  const hadController = Boolean(navigator.serviceWorker.controller);
   navigator.serviceWorker.addEventListener('controllerchange', () => {
-    if (refreshing) return;
+    if (refreshing || !hadController || window.location.pathname.startsWith('/draw')) return;
     refreshing = true;
     window.location.reload();
   });
