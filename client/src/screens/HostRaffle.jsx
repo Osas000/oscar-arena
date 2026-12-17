@@ -8,6 +8,27 @@ import { useRaffleLive } from '../lib/useRaffleLive.js';
 
 const ROW_LIMIT = 100;
 
+// Opens the big screen as its OWN window and moves it to the second display (TV / projector) when the browser allows it.
+// The window is opened first (a click is needed for that), then positioned once the screen list is known.
+async function openProjector(url) {
+  const w = window.open(url, 'oscar-stage', 'popup=yes,left=80,top=60,width=1280,height=720');
+  if (!w) return { opened: false, second: false };
+  let second = false;
+  try {
+    if (window.getScreenDetails) {
+      const d = await window.getScreenDetails();
+      const s = d.screens.find((x) => x !== d.currentScreen && !x.isPrimary) || d.screens.find((x) => x !== d.currentScreen);
+      if (s) {
+        w.moveTo(s.availLeft, s.availTop);
+        w.resizeTo(s.availWidth, s.availHeight);
+        second = true;
+      }
+    }
+  } catch { /* permission refused or not supported: the window stays where it opened */ }
+  w.focus?.();
+  return { opened: true, second };
+}
+
 export default function HostRaffle({ onBack }) {
   const [boot, setBoot] = useState('loading'); // loading | ready | error
   const [bootErr, setBootErr] = useState('');
@@ -135,7 +156,13 @@ export default function HostRaffle({ onBack }) {
     try { await navigator.clipboard.writeText(text); flash(`${what} copied`); } catch { flash(`Copy this: ${text}`, 'err'); }
   };
 
-  const stageUrl = `${window.location.origin}/#/draw/stage`;
+  const stageUrl = `${window.location.origin}/#/draw/stage/tv`;
+  const projectTv = async () => {
+    const r = await openProjector(stageUrl);
+    if (!r.opened) flash('The browser blocked the pop-up. Allow pop-ups for this site and press the button again.', 'err');
+    else if (r.second) flash('Showing on your second screen. Click once on it to fill the screen.');
+    else flash('No second screen found. Windows: press Win+P and choose Extend, then press this button again.', 'err');
+  };
   const auto = autosave.load();
   const canRestoreAuto = auto && auto.snapshot && auto.snapshot.raffle
     && (!state || state.id !== auto.snapshot.raffle.id || state.count < auto.snapshot.entries.length);
@@ -184,6 +211,8 @@ export default function HostRaffle({ onBack }) {
         />
       ) : (
         <>
+          <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
+          <div>
           {/* status card */}
           <section className="rounded-3xl bg-white/[0.06] p-5 ring-1 ring-white/10">
             <div className="flex items-start justify-between gap-3">
@@ -248,14 +277,17 @@ export default function HostRaffle({ onBack }) {
           <section className="mt-4 rounded-3xl bg-white/[0.05] p-5 ring-1 ring-white/10">
             <h3 className="text-xs font-black uppercase tracking-[0.25em] text-white/55">Big screen and QR poster</h3>
             <div className="mt-3 grid grid-cols-2 gap-2">
-              <Btn onClick={() => window.open(stageUrl, '_blank', 'noopener')}>📺 Open big screen</Btn>
+              <Btn onClick={projectTv} gold>📺 Project to TV</Btn>
               <Btn onClick={() => copy(stageUrl, 'Big-screen link')}>🔗 Copy screen link</Btn>
               <Btn onClick={() => window.open(`${window.location.origin}/#/draw/poster`, '_blank', 'noopener')}>🖨 Print poster</Btn>
               <Btn onClick={() => copy(GUEST_URL, 'Guest link')}>📋 Copy guest link</Btn>
             </div>
-            <p className="mt-3 break-all text-center font-mono text-xs text-white/40">{GUEST_URL}</p>
+            <p className="mt-3 text-xs leading-relaxed text-white/50">Plug in the TV (HDMI), press <b>Win + P</b> and choose <b>Extend</b>. Press <b>Project to TV</b>, then click once on the TV window to fill the screen. You can now work and spin here while the TV only shows the draw.</p>
+            <p className="mt-2 break-all text-center font-mono text-xs text-white/40">{GUEST_URL}</p>
           </section>
 
+          </div>
+          <div className="lg:[&>section:first-child]:mt-0">
           {/* winners */}
           {history.length > 0 && (
             <section className="mt-4 rounded-3xl bg-white/[0.05] p-5 ring-1 ring-white/10">
@@ -319,6 +351,8 @@ export default function HostRaffle({ onBack }) {
             <input ref={fileRef} type="file" accept="application/json,.json" onChange={onPickFile} className="hidden" />
           </section>
 
+          </div>
+          </div>
           <button onClick={() => { setShowSetup(true); window.scrollTo(0, 0); }} className="mt-6 w-full rounded-xl py-2 text-sm font-bold text-white/70 ring-1 ring-white/20 hover:text-white">Start a new raffle…</button>
         </>
       )}
@@ -331,7 +365,7 @@ export default function HostRaffle({ onBack }) {
 // ---------------------------------------------------------------- pieces
 function Shell({ children, onBack, connected = true }) {
   return (
-    <div className="mx-auto min-h-screen w-full max-w-xl px-4 pb-16 pt-5">
+    <div className="mx-auto min-h-screen w-full max-w-xl px-4 pb-16 pt-5 lg:max-w-6xl">
       <header className="mb-5 flex items-center justify-between gap-3">
         <div className="flex min-w-0 items-center gap-3">
           <Logo size={44} />
@@ -389,14 +423,14 @@ function SetupForm({ onCreate, busy, existing, onCancel, autoRestore, fileRef })
       title: title.trim(),
       rangeMin: a, rangeMax: b,
       prizes: prizes.map((label, i) => ({ position: i + 1, label: label.trim() || `${ordinalOf(i + 1)} Prize` })),
-      drawOrder: [3, 2, 1],
+      drawOrder: prizes.map((_, i) => i + 1).reverse(),
     });
   };
 
   return (
-    <form onSubmit={submit} className="rounded-3xl bg-white/[0.06] p-5 ring-1 ring-white/10">
+    <form onSubmit={submit} className="rounded-3xl bg-white/[0.06] p-5 ring-1 ring-white/10 lg:mx-auto lg:max-w-xl">
       <h2 className="text-xl font-black text-white">{existing ? 'Start a new raffle' : 'Set up the raffle'}</h2>
-      <p className="mt-1 text-sm text-white/55">Check the details before creating. Prizes are drawn 3rd, then 2nd, then 1st.</p>
+      <p className="mt-1 text-sm text-white/55">Check the details before creating. Prizes are drawn from the last place up to 1st.</p>
 
       <label className="mt-5 mb-1 block text-xs font-bold uppercase tracking-wider text-white/55">Event title</label>
       <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80}
@@ -411,6 +445,11 @@ function SetupForm({ onCreate, busy, existing, onCancel, autoRestore, fileRef })
               className="min-w-0 flex-1 rounded-xl border-2 border-white/15 bg-white/5 px-3 py-2 text-white outline-none focus:border-arena-gold" />
           </div>
         ))}
+      </div>
+
+      <div className="mt-2 flex gap-2">
+        {prizes.length < 10 && <button type="button" onClick={() => setPrizes((a) => [...a, ''])} className="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/20">+ Add a prize</button>}
+        {prizes.length > 1 && <button type="button" onClick={() => setPrizes((a) => a.slice(0, -1))} className="rounded-lg bg-white/10 px-3 py-1.5 text-xs font-bold text-white/70 hover:bg-white/20">− Remove last</button>}
       </div>
 
       <div className="mt-4 grid grid-cols-2 gap-3">

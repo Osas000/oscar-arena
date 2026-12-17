@@ -55,7 +55,9 @@ function Wall({ numbers, lit }) {
 
 function Podium({ winners }) {
   const by = (p) => winners.find((w) => w.position === p);
-  const blocks = [[by(2), '30vh', 'from-slate-200 to-slate-500', 0.8, '🥈'], [by(1), '42vh', 'from-yellow-200 to-yellow-600', 1.6, '🏆'], [by(3), '22vh', 'from-amber-500 to-amber-900', 0.2, '🥉']];
+  const extras = winners.filter((w) => w.position > 3).sort((a, b) => a.position - b.position);
+  const k = extras.length ? 0.6 : 1; // more prizes than 3: shorter podium, the rest listed below
+  const blocks = [[by(2), `${30 * k}vh`, 'from-slate-200 to-slate-500', 0.8, '🥈'], [by(1), `${42 * k}vh`, 'from-yellow-200 to-yellow-600', 1.6, '🏆'], [by(3), `${22 * k}vh`, 'from-amber-500 to-amber-900', 0.2, '🥉']];
   return (
     <div className="flex w-full flex-1 flex-col items-center justify-end">
       <h2 className="mb-auto font-black text-white" style={big(6)}>Congratulations to our winners!</h2>
@@ -74,9 +76,15 @@ function Podium({ winners }) {
           </div>
         ))}
       </div>
-      {winners.filter((w) => w.position > 3).map((w) => (
-        <div key={w.position} className="font-bold text-white/80" style={big(2.4)}>{ordinalOf(w.position)}: #{padTicket(w.ticket)} {w.name}</div>
-      ))}
+      {extras.length > 0 && (
+        <div className="mt-[1.5vh] grid w-full max-w-[1400px] grid-cols-2 gap-x-[3vw] gap-y-[0.6vh]">
+          {extras.map((w) => (
+            <div key={w.position} className="truncate rounded-lg bg-white/10 px-[1vw] py-[0.4vh] font-bold text-white" style={big(2.3)}>
+              <span className="text-arena-gold">{ordinalOf(w.position)}</span> · #{padTicket(w.ticket)} · {w.name}
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -86,6 +94,8 @@ export default function DrawStage() {
   const [spin, setSpin] = useState(null);     // { label, lit, numbers }
   const [reveal, setReveal] = useState(null); // stays until the next spin
   const [isFull, setIsFull] = useState(false);
+  const tv = /\/stage\/tv/.test(window.location.hash); // opened by the host's "Project to TV" button
+  const [idle, setIdle] = useState(false);
   const enteredRef = useRef(entered);
   enteredRef.current = entered;
   const timers = useRef([]);
@@ -142,12 +152,25 @@ export default function DrawStage() {
 
   // Browsers only allow sound after a click: the first one starts the background music.
   useEffect(() => {
-    const go = () => { initAudio(); if (enteredRef.current) startMusic(); };
+    const go = () => {
+      initAudio();
+      if (enteredRef.current) startMusic();
+      // The projector window fills the TV with the very first click.
+      if (tv && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch?.(() => {});
+    };
     window.addEventListener('pointerdown', go, { once: true });
     const sync = () => setIsFull(Boolean(document.fullscreenElement));
     document.addEventListener('fullscreenchange', sync);
     navigator.wakeLock?.request('screen').catch(() => {});
     return () => { window.removeEventListener('pointerdown', go); document.removeEventListener('fullscreenchange', sync); };
+  }, []);
+  // Hide the mouse pointer on the TV a moment after it stops moving.
+  useEffect(() => {
+    let t;
+    const wake = () => { setIdle(false); clearTimeout(t); t = setTimeout(() => setIdle(true), 2500); };
+    wake();
+    window.addEventListener('mousemove', wake);
+    return () => { clearTimeout(t); window.removeEventListener('mousemove', wake); };
   }, []);
   // Try to say the welcome as soon as the page opens. Chrome may refuse until someone clicks: the speaker button then repeats it.
   useEffect(() => {
@@ -181,10 +204,18 @@ export default function DrawStage() {
   } else if (reveal) {
     body = (
       <motion.div key={reveal.ticket} initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 140, damping: 12 }}
-        className="flex flex-1 flex-col items-center justify-center text-center">
-        <p className="font-black uppercase tracking-[0.2em] text-arena-gold" style={big(5)}>{ordinalOf(reveal.position)} position · {reveal.label}</p>
-        <div className="font-hud font-black text-white" style={{ fontSize: 'clamp(5rem, 32vh, 40rem)', lineHeight: 1.1 }}>#{padTicket(reveal.ticket)}</div>
-        <div className="font-black text-arena-gold" style={big(11)}>{reveal.name}</div>
+        className="relative flex flex-1 flex-col items-center justify-center text-center">
+        {/* slowly turning gold sunburst behind the winner */}
+        <motion.div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -z-0 aspect-square w-[150vh] -translate-x-1/2 -translate-y-1/2 rounded-full"
+          style={{ background: 'repeating-conic-gradient(from 0deg, rgba(255,184,28,0.20) 0deg 7deg, transparent 7deg 20deg)', WebkitMaskImage: 'radial-gradient(circle, #000 12%, transparent 62%)', maskImage: 'radial-gradient(circle, #000 12%, transparent 62%)' }}
+          animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 40, ease: 'linear' }} />
+        <motion.p className="relative font-black uppercase tracking-[0.2em] text-arena-gold" style={big(5)}
+          initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }}>{ordinalOf(reveal.position)} position · {reveal.label}</motion.p>
+        <motion.div className="relative font-hud font-black text-white" style={{ fontSize: 'clamp(5rem, 32vh, 40rem)', lineHeight: 1.1 }}
+          animate={{ textShadow: ['0 0 30px rgba(255,184,28,0.35)', '0 0 90px rgba(255,184,28,0.95)', '0 0 30px rgba(255,184,28,0.35)'] }}
+          transition={{ repeat: Infinity, duration: 2.2 }}>#{padTicket(reveal.ticket)}</motion.div>
+        <motion.div className="relative font-black text-arena-gold" style={big(11)}
+          initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5, type: 'spring' }}>{reveal.name}</motion.div>
       </motion.div>
     );
   } else if (done && !spin) {
@@ -212,7 +243,7 @@ export default function DrawStage() {
   }
 
   return (
-    <div className="relative flex h-screen w-full flex-col overflow-hidden px-[3vw] py-[2.4vh]">
+    <div className="relative flex h-screen w-full flex-col overflow-hidden px-[3vw] py-[2.4vh]" style={{ cursor: idle && isFull ? 'none' : undefined }}>
       <header className="flex items-center justify-between gap-4">
         <div className="font-black text-white" style={big(2.8)}>OSCAR <span className="text-arena-gold">DRAW</span></div>
         <div className="flex items-center gap-3">
@@ -224,6 +255,11 @@ export default function DrawStage() {
         </div>
       </header>
       {body}
+      {tv && !isFull && (
+        <div className="pointer-events-none absolute inset-x-0 top-[1.6vh] flex justify-center">
+          <span className="rounded-full bg-arena-gold px-6 py-2 font-black text-arena-navy shadow-2xl" style={big(2.2)}>Click once anywhere to fill the whole screen · Esc to leave</span>
+        </div>
+      )}
       {!connected && loaded && <div className="absolute bottom-3 right-4 text-xs font-semibold text-arena-yellow">Reconnecting…</div>}
     </div>
   );
