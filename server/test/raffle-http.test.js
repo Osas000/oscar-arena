@@ -63,6 +63,10 @@ test('full launch-night flow over HTTP + sockets', async () => {
   await sleep(900); // registrations are pushed to screens in 400 ms batches
   assert.equal(stageState.at(-1).count, 25, 'big-screen counter did not update live');
   assert.ok(stageState.length < 25, 'state pushes were not batched');
+  // the big screen also gets the numbers in the hat (no names); guests' phones do not
+  assert.deepEqual(stageState.at(-1).tickets, [...tickets].sort((a, b) => a - b), 'stage did not receive the ticket numbers');
+  assert.equal((await get('/api/draw/state', {})).body.state.tickets, undefined, 'public state must not carry the ticket list');
+  assert.equal((await get('/api/draw/state?tickets=1', {})).body.state.tickets.length, 25);
 
   // guest 0 reopens the page: same ticket
   const look = await post('/api/draw/lookup', { token: guests[0].token }, { 'Content-Type': 'application/json' });
@@ -109,6 +113,7 @@ test('full launch-night flow over HTTP + sockets', async () => {
   const fin = await get('/api/raffle/active');
   assert.equal(fin.body.state.complete, true);
   assert.equal(fin.body.state.winners.length, 3);
+  assert.equal(fin.body.state.tickets.length, 21, 'won and absent tickets must leave the hat (25 - 3 won - 1 absent)');
   const winTickets = fin.body.state.winners.map((w) => w.ticket);
   assert.equal(new Set(winTickets).size, 3);
   assert.ok(!winTickets.includes(spin.body.draw.ticket), 'absent winner still listed');

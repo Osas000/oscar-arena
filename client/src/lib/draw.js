@@ -44,7 +44,7 @@ function deviceShape() {
 
 export const drawApi = {
   // public
-  state: () => call('/api/draw/state', { retries: 2 }),
+  state: (full = false) => call(full ? '/api/draw/state?tickets=1' : '/api/draw/state', { retries: 2 }),
   register: (name, token, hp = '') => call('/api/draw/register', { method: 'POST', body: { name, token, hp, device: deviceShape() }, retries: 3 }),
   lookup: (token) => call('/api/draw/lookup', { method: 'POST', body: { token }, retries: 2 }),
   claim: (name, ticket, token) => call('/api/draw/claim', { method: 'POST', body: { name, ticket, token }, retries: 2 }),

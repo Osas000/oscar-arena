@@ -41,7 +41,7 @@ export function useRaffleLive({ role = 'guest', token = null, on = {} } = {}) {
     // First paint + safety net while the socket is down.
     const poll = async () => {
       try {
-        const r = await drawApi.state();
+        const r = await drawApi.state(role !== 'guest');
         if (!alive) return;
         if (!isConnected) { activeId = r.state ? r.state.id : activeId; setState(r.state || null); }
         setLoaded(true);

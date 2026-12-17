@@ -57,6 +57,9 @@ export default function DrawGuest() {
   useEffect(() => {
     if (!raffleId) return undefined;
     let cancelled = false;
+    // A ticket remembered from an EARLIER raffle must never show on a new one.
+    const before = ticketMemory.load();
+    if (before && before.raffleId && before.raffleId !== raffleId) { setEntry(null); setRemoved(false); celebrated.current = false; }
     (async () => {
       try {
         const r = await drawApi.lookup(token);

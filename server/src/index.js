@@ -148,9 +148,9 @@ const raffleRoute = (fn) => (req, res) => {
 };
 
 // ---- public (guests + big screen) ----
-app.get('/api/draw/state', drawLimit, raffleRoute(() => {
+app.get('/api/draw/state', drawLimit, raffleRoute((req) => {
   const r = raffle.getActive();
-  return { state: r ? raffle.publicState(r.id) : null };
+  return { state: r ? raffle.publicState(r.id, { tickets: req.query.tickets === '1' }) : null };
 }));
 // The guest's own address: the relay passes it in x-guest-ip, direct visitors come first in x-forwarded-for.
 // IPv6 is cut to the /64 so one phone's rotating addresses count as one.
@@ -171,7 +171,7 @@ app.post('/api/raffle', hostAuth, raffleRoute((req) => {
 }));
 app.get('/api/raffle/active', hostAuth, raffleRoute(() => {
   const r = raffle.getActive();
-  return r ? { state: raffle.publicState(r.id), entries: raffle.listEntries(r.id), history: raffle.history(r.id) } : { state: null };
+  return r ? { state: raffle.publicState(r.id, { tickets: true }), entries: raffle.listEntries(r.id), history: raffle.history(r.id) } : { state: null };
 }));
 app.post('/api/raffle/restore', hostAuth, raffleRoute((req) => {
   const state = raffle.restore(req.body);
@@ -215,8 +215,9 @@ io.on('connection', (socket) => {
   socket.on('raffle:stage', (_arg, ack) => {
     socket.join('raffle-lobby');
     const r = raffle.getActive();
-    if (r) { socket.join(raffle.rooms.stage(r.id)); socket.join(raffle.rooms.guests(r.id)); }
-    ack && ack({ ok: true, state: r ? raffle.publicState(r.id) : null });
+    // Stage room only (it gets the full state with the ticket numbers); the guest room's lighter state would overwrite it.
+    if (r) socket.join(raffle.rooms.stage(r.id));
+    ack && ack({ ok: true, state: r ? raffle.publicState(r.id, { tickets: true }) : null });
   });
 
   // ---- session/host/player joins (this is THE identity exchange) ----

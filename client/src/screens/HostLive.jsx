@@ -9,6 +9,32 @@ import Countdown from '../components/Countdown.jsx';
 import Podium from '../components/Podium.jsx';
 import { confettiBurst } from '../lib/confetti.js';
 import { playCorrect } from '../lib/audio.js';
+import QrCode from '../components/QrCode.jsx';
+import { qrSvg, SITE_URL } from '../lib/draw.js';
+
+// Where the QR code sends phones: the play screen, where they type the game PIN and their name.
+const PLAY_URL = `${SITE_URL}/#/player`;
+
+// A4 sheet with the QR, the web address and the game PIN, ready to print or save as PDF.
+async function printJoinCard(url, pin, title) {
+  const w = window.open('', '_blank');
+  if (!w) return;
+  try {
+    const svg = await qrSvg(url);
+    const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+    w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Join ${esc(title)}</title><style>
+      @page{size:A4;margin:12mm} body{font-family:Arial,Helvetica,sans-serif;text-align:center;color:#0B1B3B;margin:0}
+      h1{font-size:44px;margin:18px 0 4px} h2{font-size:26px;margin:0 0 18px;color:#555;font-weight:600}
+      .qr{width:420px;height:420px;margin:0 auto;border:6px solid #0B1B3B;border-radius:24px;padding:14px;box-sizing:border-box}
+      .pin{font-size:96px;font-weight:900;letter-spacing:12px;margin:22px 0 4px;font-family:Consolas,monospace}
+      .url{font-size:28px;font-weight:700;word-break:break-all;margin-top:10px} p{font-size:22px}
+      </style></head><body><h1>OSCAR ARENA</h1><h2>${esc(title)}</h2><div class="qr">${svg}</div>
+      <p>1. Scan the code &nbsp; 2. Type the game PIN &nbsp; 3. Type your name</p>
+      <div class="pin">${esc(pin)}</div><p>GAME PIN</p><div class="url">${esc(url)}</div>
+      <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`);
+    w.document.close();
+  } catch { w.close(); }
+}
 
 const TILE_COLORS = ['#E53935', '#1E6BE5', '#43A047', '#FBC02D', '#8E44AD', '#E67E22'];
 // Avatar glyphs used for the animated "players have joined" lobby tiles.
@@ -63,6 +89,16 @@ export default function HostLive({ onExit }) {
             <div className="mb-6 w-full max-w-md rounded-3xl bg-white/5 px-4 py-4 ring-4 ring-arena-gold/40 shadow-2xl sm:px-10 sm:py-6">
               <div className="mb-1 text-xs font-semibold text-white/50 sm:text-sm">GAME PIN</div>
               <div className="font-mono text-5xl font-black tracking-[0.1em] text-arena-gold sm:text-7xl lg:text-8xl">{live.pin}</div>
+            </div>
+            <div className="mb-6 flex flex-col items-center gap-3 sm:flex-row sm:gap-8">
+              <QrCode text={PLAY_URL} label="QR code to join the quiz" className="aspect-square w-44 sm:w-56 lg:w-64" />
+              <div className="text-center sm:text-left">
+                <div className="text-xs font-semibold tracking-[0.3em] text-arena-gold sm:text-sm">SCAN TO PLAY</div>
+                <div className="mt-1 break-all font-mono text-sm font-bold text-white sm:text-lg">{PLAY_URL.replace(/^https?:\/\//, '')}</div>
+                <p className="mt-1 text-xs text-white/50 sm:text-sm">then type the game PIN and your name</p>
+                <button onClick={() => printJoinCard(PLAY_URL, live.pin, live.quizTitle || 'Live Quiz')}
+                  className="mt-3 rounded-xl bg-white/10 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20 hover:bg-white/20">🖨 Print QR + PIN</button>
+              </div>
             </div>
             <div className="flex items-center gap-3 text-white/60">
               <span className="inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-arena-green" />

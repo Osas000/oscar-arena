@@ -88,8 +88,11 @@ function eligibleEntries(id) {
     ORDER BY e.rowid`).all(id, id);
 }
 
-/** What guests, the stage and the remote may see. Hides a winner until revealed. */
-export function publicState(id) {
+/**
+ * What guests, the stage and the remote may see. Hides a winner until revealed.
+ * `tickets` (the numbers still in the hat, no names) is only sent to the big screen / host remote, not to 500 phones.
+ */
+export function publicState(id, { tickets = false } = {}) {
   const r = getRaffle(id);
   if (!r) return null;
   const order = parseOrder(r);
@@ -116,6 +119,7 @@ export function publicState(id) {
     nextPrize,
     complete: nextPrize === null,
     spinning: (busyUntil.get(id) || 0) > Date.now(),
+    ...(tickets ? { tickets: eligibleEntries(id).map((e) => e.ticket).sort((a, b) => a - b) } : {}),
   };
 }
 
@@ -123,7 +127,7 @@ const broadcast = (id) => {
   const st = publicState(id);
   if (!st) return;
   emit(rooms.guests(id), 'raffle:state', st);
-  emit(rooms.stage(id), 'raffle:state', st);
+  emit(rooms.stage(id), 'raffle:state', publicState(id, { tickets: true }));
 };
 
 // While 500 guests are registering, pushing the full state to every phone after

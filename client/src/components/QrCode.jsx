@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react';
 import { qrSvg, GUEST_URL } from '../lib/draw.js';
 
-export default function QrCode({ text = GUEST_URL, className = 'h-64 w-64' }) {
+export default function QrCode({ text = GUEST_URL, className = 'h-64 w-64', label = 'QR code to join the draw' }) {
   const [svg, setSvg] = useState('');
   useEffect(() => {
     let on = true;
@@ -13,7 +13,7 @@ export default function QrCode({ text = GUEST_URL, className = 'h-64 w-64' }) {
   return (
     <div
       role="img"
-      aria-label="QR code to join the draw"
+      aria-label={label}
       className={`rounded-3xl bg-white p-3 shadow-2xl ${className}`}
       dangerouslySetInnerHTML={{ __html: svg }}
     />
