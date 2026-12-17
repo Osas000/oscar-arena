@@ -5,30 +5,13 @@ import { AnimatePresence, motion } from 'framer-motion';
 import Logo from '../components/Logo.jsx';
 import { drawApi, downloadHostFile, autosave, padTicket, ordinalOf, GUEST_URL } from '../lib/draw.js';
 import { useRaffleLive } from '../lib/useRaffleLive.js';
+import { raffleReportPdf } from '../lib/pdf.js';
+import { openProjector } from '../lib/projector.js';
 
 const ROW_LIMIT = 100;
 
 // Opens the big screen as its OWN window and moves it to the second display (TV / projector) when the browser allows it.
 // The window is opened first (a click is needed for that), then positioned once the screen list is known.
-async function openProjector(url) {
-  const w = window.open(url, 'oscar-stage', 'popup=yes,left=80,top=60,width=1280,height=720');
-  if (!w) return { opened: false, second: false };
-  let second = false;
-  try {
-    if (window.getScreenDetails) {
-      const d = await window.getScreenDetails();
-      const s = d.screens.find((x) => x !== d.currentScreen && !x.isPrimary) || d.screens.find((x) => x !== d.currentScreen);
-      if (s) {
-        w.moveTo(s.availLeft, s.availTop);
-        w.resizeTo(s.availWidth, s.availHeight);
-        second = true;
-      }
-    }
-  } catch { /* permission refused or not supported: the window stays where it opened */ }
-  w.focus?.();
-  return { opened: true, second };
-}
-
 export default function HostRaffle({ onBack }) {
   const [boot, setBoot] = useState('loading'); // loading | ready | error
   const [bootErr, setBootErr] = useState('');
@@ -140,6 +123,33 @@ export default function HostRaffle({ onBack }) {
   const download = (kind) => run(`dl:${kind}`, () => (kind === 'json'
     ? downloadHostFile(`/api/raffle/${state.id}/backup`, 'oscar-draw-backup.json')
     : downloadHostFile(`/api/raffle/${state.id}/csv`, 'oscar-draw-entries.csv')), 'Downloaded');
+
+  const addGuest = () => {
+    const name = (window.prompt('Full name of the guest to add:') || '').trim();
+    if (!name) return;
+    run('add', async () => {
+      const r = await drawApi.addGuest(state.id, name);
+      await refresh();
+      window.alert(`${r.entry.name}: ticket number ${r.entry.ticket}`);
+    });
+  };
+
+  const downloadPdf = () => run('dl:pdf', async () => {
+    const r = await drawApi.active(); // fresh list, so the report is never behind
+    const list = r.entries || [];
+    const blob = raffleReportPdf({
+      title: state.title,
+      subtitle: `Tickets ${state.rangeMin}-${state.rangeMax}  |  Report created ${new Date().toLocaleString()}`,
+      summary: `${list.filter((e) => !e.removed).length} registered   |   ${(r.history || []).filter((h) => h.status === 'won').length} of ${state.prizes.length} prizes drawn`,
+      prizes: state.prizes,
+      entries: list,
+    });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `oscar-draw-${state.title.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase() || 'report'}.pdf`;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, 'PDF downloaded');
 
   const restoreSnapshot = (snap, label) => {
     if (!window.confirm(`Restore the raffle from ${label}? This puts back its tickets and winners.`)) return;
@@ -345,6 +355,8 @@ export default function HostRaffle({ onBack }) {
             <div className="mt-3 grid grid-cols-2 gap-2">
               <Btn onClick={() => download('json')} disabled={!!busy}>⬇ Backup file</Btn>
               <Btn onClick={() => download('csv')} disabled={!!busy}>⬇ List (CSV)</Btn>
+              <Btn onClick={addGuest} disabled={!!busy}>➕ Add guest</Btn>
+              <Btn onClick={downloadPdf} disabled={!!busy} gold>⬇ List (PDF)</Btn>
               <Btn onClick={() => fileRef.current && fileRef.current.click()} disabled={!!busy}>⬆ Restore from file</Btn>
               {canRestoreAuto && <Btn onClick={() => restoreSnapshot(auto.snapshot, 'the copy saved on this device')} disabled={!!busy} gold>↩ Restore saved copy</Btn>}
             </div>

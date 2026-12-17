@@ -326,7 +326,10 @@ export function playerDisconnect(sessionId, socketId) {
   if (!session) return;
   const entry = session.sockets.get(socketId);
   session.sockets.delete(socketId);
-  if (entry?.role === 'host' && session.hostSocketId === socketId) session.hostSocketId = null;
+  // The host laptop and the TV window both attach as host: hand over to whichever is still connected.
+  if (entry?.role === 'host' && session.hostSocketId === socketId) {
+    session.hostSocketId = [...session.sockets].find(([, v]) => v.role === 'host')?.[0] ?? null;
+  }
   publish(session, 'host', 'player_count', { count: session.players.size });
 }
 
@@ -339,7 +342,7 @@ export function playerDisconnectAny(socketId) {
       // A dead host socket must not leave the session to rot: auto-end after a
       // grace window so every connected player gets a terminal state instead
       // of an eternal 'waiting for the host…'. A rejoin cancels it (hostAttach).
-      if (entry?.role === 'host' && session.status !== 'done') {
+      if (entry?.role === 'host' && !session.hostSocketId && session.status !== 'done') {
         scheduleHostLostEnd(session.id);
       }
       return; // a socket belongs to exactly one session

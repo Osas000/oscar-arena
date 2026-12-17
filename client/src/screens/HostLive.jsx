@@ -1,6 +1,6 @@
 // Host live screen — the projector view: lobby w/ PIN, live question,
 // answer counts, reveal distribution, scoreboard, podium, done/results.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useHost } from '../store/useHost.js';
 import Logo from '../components/Logo.jsx';
@@ -8,9 +8,10 @@ import TimerBar from '../components/TimerBar.jsx';
 import Countdown from '../components/Countdown.jsx';
 import Podium from '../components/Podium.jsx';
 import { confettiBurst } from '../lib/confetti.js';
-import { playCorrect } from '../lib/audio.js';
+import { playCorrect, initAudio, startMusic, stopMusic, playApplause, playPodium, playReveal, playRegister } from '../lib/audio.js';
 import QrCode from '../components/QrCode.jsx';
 import { qrSvg, SITE_URL } from '../lib/draw.js';
+import { openProjector } from '../lib/projector.js';
 
 // Where the QR code sends phones: the play screen, where they type the game PIN and their name.
 const PLAY_URL = `${SITE_URL}/#/player`;
@@ -29,8 +30,8 @@ async function printJoinCard(url, pin, title) {
       .pin{font-size:96px;font-weight:900;letter-spacing:12px;margin:22px 0 4px;font-family:Consolas,monospace}
       .url{font-size:28px;font-weight:700;word-break:break-all;margin-top:10px} p{font-size:22px}
       </style></head><body><h1>OSCAR ARENA</h1><h2>${esc(title)}</h2><div class="qr">${svg}</div>
-      <p>1. Scan the code &nbsp; 2. Type the game PIN &nbsp; 3. Type your name</p>
-      <div class="pin">${esc(pin)}</div><p>GAME PIN</p><div class="url">${esc(url)}</div>
+      <p>1. Scan the code &nbsp; 2. Type the game PIN shown on the big screen &nbsp; 3. Type your name</p>
+      <div class="url">${esc(url)}</div>
       <script>window.onload=function(){setTimeout(function(){window.print()},300)}<\/script></body></html>`);
     w.document.close();
   } catch { w.close(); }
@@ -40,21 +41,69 @@ const TILE_COLORS = ['#E53935', '#1E6BE5', '#43A047', '#FBC02D', '#8E44AD', '#E6
 // Avatar glyphs used for the animated "players have joined" lobby tiles.
 const AVATARS = ['🦊', '🚀', '🦉', '🐉', '🐯', '🦄', '🦅', '⭐', '⚡', '🐳', '🦈', '🦩', '🐺', '🦖'];
 
-export default function HostLive({ onExit }) {
+// tv = the audience window on the projector: same game, no host controls.
+export default function HostLive({ onExit, tv = false }) {
   const h = useHost();
   const { live, phase, question, reveal, answeredCount, playerCount, scoreboard, podium, done, players, locked, countdownDeadline, countdownDuration, serverOffset, error, pending } = h;
-  const [full, setFull] = useState(false);
+  const tvWin = useRef(null);
+  const [tvOpen, setTvOpen] = useState(false);
+  const [isFull, setIsFull] = useState(false);
+  const [idle, setIdle] = useState(false);
+
+  const project = async () => {
+    const r = await openProjector(`${window.location.origin}/#/host/tv`, 'oscar-quiz-tv');
+    if (r.opened) { tvWin.current = r.win; setTvOpen(true); }
+  };
+  // While the TV window is open it makes all the sound, so the laptop does not play a second copy.
+  useEffect(() => {
+    if (!tvOpen) return undefined;
+    const t = setInterval(() => { if (tvWin.current?.closed) setTvOpen(false); }, 1000);
+    return () => clearInterval(t);
+  }, [tvOpen]);
+
+  useEffect(() => {
+    if (!tv) return undefined;
+    let timer;
+    let lock;
+    const move = () => { setIdle(false); clearTimeout(timer); timer = setTimeout(() => setIdle(true), 2500); };
+    const change = () => setIsFull(Boolean(document.fullscreenElement));
+    const click = () => {
+      initAudio();
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      navigator.wakeLock?.request('screen').then((l) => { lock = l; }).catch(() => {});
+    };
+    move();
+    window.addEventListener('mousemove', move);
+    window.addEventListener('click', click);
+    document.addEventListener('fullscreenchange', change);
+    return () => { clearTimeout(timer); lock?.release?.(); window.removeEventListener('mousemove', move); window.removeEventListener('click', click); document.removeEventListener('fullscreenchange', change); };
+  }, [tv]);
 
   useEffect(() => {
     if (phase === 'podium') confettiBurst(document.body);
     if (phase === 'done') confettiBurst(document.body, { count: 240 });
   }, [phase]);
 
+  // Sound on the projector: music in the lobby, a chime for every arrival, applause + fanfare at the podium.
   useEffect(() => {
-    const toggle = () => setFull((f) => !f);
-    window.addEventListener('dblclick', toggle);
-    return () => window.removeEventListener('dblclick', toggle);
+    if (tvOpen) { stopMusic(); return; }
+    initAudio();
+    if (phase === 'lobby') startMusic(); else stopMusic();
+    if (phase === 'reveal') playReveal();
+    if (phase === 'podium') { playPodium(); playApplause(); }
+    if (phase === 'done') playApplause(5);
+  }, [phase, tvOpen]);
+  const seenPlayers = useRef(playerCount);
+  useEffect(() => {
+    if (!tvOpen && playerCount > seenPlayers.current && phase === 'lobby') playRegister();
+    seenPlayers.current = playerCount;
+  }, [playerCount, phase, tvOpen]);
+  useEffect(() => {
+    const wake = () => initAudio();
+    window.addEventListener('pointerdown', wake);
+    return () => { window.removeEventListener('pointerdown', wake); stopMusic(); };
   }, []);
+
 
   // Deterministic avatar per player id so the lobby tiles feel alive (Kahoot-style).
   const avatarFor = (id) => AVATARS[Math.floor(hashStr(id) % AVATARS.length)];
@@ -62,7 +111,8 @@ export default function HostLive({ onExit }) {
 
   // Lobby footer shows join code. Show players as chips.
   return (
-    <div className="relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-br from-arena-navy-deep via-arena-navy to-arena-navy">
+    <div className={`${tv && !isFull ? 'pt-7 ' : ''}relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-br from-arena-navy-deep via-arena-navy to-arena-navy ${tv && idle ? 'cursor-none' : ''}`}>
+      {tv && !isFull && <div className="fixed inset-x-0 top-0 z-50 bg-arena-gold py-1 text-center text-sm font-black text-arena-navy">Click once anywhere to fill the whole screen</div>}
       <div className="pointer-events-none absolute inset-0 opacity-[0.06]" style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, #FFB81C 0, transparent 40%), radial-gradient(circle at 80% 70%, #1E6BE5 0, transparent 40%)' }} />
 
       <header className="relative z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:px-6 sm:py-4">
@@ -72,10 +122,11 @@ export default function HostLive({ onExit }) {
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           {live && <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-bold text-white/80 sm:text-sm">PIN {live.pin}</span>}
-          <button onClick={onExit} disabled={pending === 'end'}
+          {!tv && <button onClick={project} className="rounded-lg bg-arena-gold px-2.5 py-1.5 text-xs font-black text-arena-navy hover:brightness-110 sm:px-3 sm:text-sm">📺 {tvOpen ? 'TV is on' : 'Project to TV'}</button>}
+          {!tv && <button onClick={onExit} disabled={pending === 'end'}
             className={`rounded-lg px-2.5 py-1.5 text-xs sm:px-3 sm:text-sm ${pending === 'end' ? 'bg-white/10 text-white/50' : 'bg-white/10 text-white/70 hover:bg-arena-red/40 hover:text-white'}`}>
             {pending === 'end' ? <><span className="arena-spinner" />Ending…</> : 'End session'}
-          </button>
+          </button>}
         </div>
       </header>
 
@@ -96,8 +147,8 @@ export default function HostLive({ onExit }) {
                 <div className="text-xs font-semibold tracking-[0.3em] text-arena-gold sm:text-sm">SCAN TO PLAY</div>
                 <div className="mt-1 break-all font-mono text-sm font-bold text-white sm:text-lg">{PLAY_URL.replace(/^https?:\/\//, '')}</div>
                 <p className="mt-1 text-xs text-white/50 sm:text-sm">then type the game PIN and your name</p>
-                <button onClick={() => printJoinCard(PLAY_URL, live.pin, live.quizTitle || 'Live Quiz')}
-                  className="mt-3 rounded-xl bg-white/10 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20 hover:bg-white/20">🖨 Print QR + PIN</button>
+                {!tv && <button onClick={() => printJoinCard(PLAY_URL, live.pin, live.quizTitle || 'Live Quiz')}
+                  className="mt-3 rounded-xl bg-white/10 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20 hover:bg-white/20">🖨 Print QR code</button>}
               </div>
             </div>
             <div className="flex items-center gap-3 text-white/60">
@@ -127,7 +178,7 @@ export default function HostLive({ onExit }) {
                 ))}
               </AnimatePresence>
             </div>
-            <motion.button whileTap={{ scale: canStart && pending !== 'start' ? 0.96 : 1 }}
+            {!tv && <motion.button whileTap={{ scale: canStart && pending !== 'start' ? 0.96 : 1 }}
               onClick={() => { if (canStart && !pending) h.start(); }}
               disabled={!canStart || pending === 'start'}
               className={`mt-10 rounded-2xl px-12 py-4 text-2xl font-black transition-all ${
@@ -137,9 +188,9 @@ export default function HostLive({ onExit }) {
               }`}
             >
               {pending === 'start' ? 'STARTING…' : canStart ? 'START ▶' : 'Waiting for players…'}
-            </motion.button>
-            {!canStart && <p className="mt-2 text-sm text-white/40">At least one player must join before you can start.</p>}
-            {canStart && error && <p className="mt-2 text-sm text-arena-red">{error}</p>}
+            </motion.button>}
+            {!tv && !canStart && <p className="mt-2 text-sm text-white/40">At least one player must join before you can start.</p>}
+            {!tv && canStart && error && <p className="mt-2 text-sm text-arena-red">{error}</p>}
           </motion.div>
         )}
 
@@ -153,7 +204,7 @@ export default function HostLive({ onExit }) {
 
         {/* ---------------------------- QUESTION ---------------------------- */}
         {(phase === 'question' || phase === 'reveal') && question && (
-          <motion.div key="q" className="relative z-10 flex flex-1 flex-col items-center px-3 sm:px-6"
+          <motion.div key="q" className={`relative z-10 flex flex-1 flex-col items-center px-3 sm:px-6 ${tv ? 'justify-center pb-16' : ''}`}
             initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
             <div className="mb-1 text-xs font-semibold text-white/50 sm:text-sm">
               Question {question.index + 1} of {question.total}
@@ -198,7 +249,7 @@ export default function HostLive({ onExit }) {
                 <motion.div animate={{ width: `${question.total && phase === 'question' ? (answeredCount / playerCount) * 100 : 0}%` }} className="h-full bg-arena-gold" />
               </div>
               <span className="font-mono text-base font-bold text-white sm:text-lg">{answeredCount}/{playerCount}</span>
-              {phase === 'reveal' && (
+              {!tv && phase === 'reveal' && (
                 <motion.button whileTap={{ scale: pending === 'next' ? 1 : 0.95 }} onClick={() => h.next()}
                   disabled={pending === 'next'}
                   className={`ml-auto rounded-xl px-5 py-2 text-base font-black sm:ml-4 sm:px-6 sm:py-2.5 sm:text-lg ${
@@ -248,13 +299,13 @@ export default function HostLive({ onExit }) {
                 );
               })}
             </div>
-            <motion.button whileTap={{ scale: pending === 'next' ? 1 : 0.95 }} onClick={() => h.next()}
+            {!tv && <motion.button whileTap={{ scale: pending === 'next' ? 1 : 0.95 }} onClick={() => h.next()}
               disabled={pending === 'next'}
               className={`mt-8 rounded-2xl px-8 py-3 text-lg font-black sm:mt-10 sm:px-12 sm:py-3.5 sm:text-xl ${
                 pending === 'next' ? 'bg-white/10 text-white/50' : 'bg-arena-gold text-arena-navy hover:brightness-110'
               }`}>
               {pending === 'next' ? '…' : 'Next Question ▶'}
-            </motion.button>
+            </motion.button>}
           </motion.div>
         )}
 
@@ -265,7 +316,7 @@ export default function HostLive({ onExit }) {
             <Podium
               top3={podium.top3}
               myPlayerId={null}
-              onAction={() => h.finish()}
+              onAction={tv ? undefined : () => h.finish()}
               actionLabel="Finish & Show Results"
               actionClassName="bg-white/10 text-white hover:bg-white/20"
             />
@@ -287,9 +338,9 @@ export default function HostLive({ onExit }) {
                 </div>
               ))}
             </div>
-            <button onClick={onExit} className="mt-8 rounded-2xl bg-arena-gold px-8 py-3 text-base font-black text-arena-navy hover:brightness-110 sm:mt-10 sm:px-10 sm:text-lg">
+            {!tv && <button onClick={onExit} className="mt-8 rounded-2xl bg-arena-gold px-8 py-3 text-base font-black text-arena-navy hover:brightness-110 sm:mt-10 sm:px-10 sm:text-lg">
               Back to Dashboard
-            </button>
+            </button>}
           </motion.div>
         )}
       </AnimatePresence>

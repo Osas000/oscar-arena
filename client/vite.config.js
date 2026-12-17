@@ -15,6 +15,9 @@ export default defineConfig({
         theme_color: '#0B1B3B',
         background_color: '#0B1B3B',
         display: 'standalone',
+        // Installed app opens edge to edge with no browser bar or status bar where the phone allows it; falls back to standalone.
+        display_override: ['fullscreen', 'standalone'],
+        orientation: 'any',
         start_url: '/',
         scope: '/',
         icons: [

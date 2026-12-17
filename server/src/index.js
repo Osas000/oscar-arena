@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import http from 'node:http';
@@ -160,6 +161,7 @@ const guestIp = (req) => {
 };
 app.post('/api/draw/register', drawLimit, raffleRoute((req) => raffle.register({ ...(req.body || {}), ip: guestIp(req) })));
 app.post('/api/draw/lookup', drawLimit, raffleRoute((req) => raffle.lookup(req.body || {})));
+app.post('/api/draw/device', drawLimit, raffleRoute((req) => raffle.deviceStatus({ ...(req.body || {}), ip: guestIp(req) })));
 app.post('/api/draw/claim', drawLimit, raffleRoute((req) => raffle.claim(req.body || {})));
 
 // ---- host (admin PIN) ----
@@ -184,6 +186,8 @@ app.post('/api/raffle/:id/entries/:eid/remove', hostAuth, raffleRoute((req) => (
 app.post('/api/raffle/:id/entries/:eid/restore', hostAuth, raffleRoute((req) => ({ state: raffle.restoreEntry(req.params.id, req.params.eid) })));
 app.post('/api/raffle/:id/spin', hostAuth, raffleRoute((req) => ({ draw: raffle.spin(req.params.id) })));
 app.post('/api/raffle/:id/redraw', hostAuth, raffleRoute((req) => ({ draw: raffle.redraw(req.params.id) })));
+// The host can add a guest by hand (no device check), e.g. when the one-phone rule blocks a genuine second person.
+app.post('/api/raffle/:id/add', hostAuth, raffleRoute((req) => raffle.register({ raffleId: req.params.id, name: (req.body || {}).name, token: crypto.randomUUID() })));
 app.get('/api/raffle/:id/history', hostAuth, raffleRoute((req) => ({ history: raffle.history(req.params.id) })));
 app.get('/api/raffle/:id/backup', hostAuth, (req, res) => {
   const snap = raffle.snapshot(req.params.id);

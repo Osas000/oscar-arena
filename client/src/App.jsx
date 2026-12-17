@@ -2,7 +2,7 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { usePlayer } from './store/usePlayer.js';
-import { useHost } from './store/useHost.js';
+import { useHost, HOST_RESUME_KEY } from './store/useHost.js';
 import Landing from './screens/Landing.jsx';
 import PlayerJoin from './screens/PlayerJoin.jsx';
 import PlayerGame from './screens/PlayerGame.jsx';
@@ -55,6 +55,19 @@ export default function App() {
     if (route.mode === 'host') host.tryAutoResume?.();
   }, [route.mode]);
 
+  // TV window: follow the laptop when it hosts a new game.
+  const onTv = route.mode === 'host' && route.sub === 'tv';
+  useEffect(() => {
+    if (!onTv) return undefined;
+    const idOf = (v) => { try { return JSON.parse(v)?.sessionId || ''; } catch { return ''; } };
+    const follow = (e) => {
+      const next = idOf(e.newValue);
+      if (e.key === HOST_RESUME_KEY && next && next !== idOf(e.oldValue)) window.location.reload();
+    };
+    window.addEventListener('storage', follow);
+    return () => window.removeEventListener('storage', follow);
+  }, [onTv]);
+
   const screen = (() => {
     // ------------------------------- PLAYER -------------------------------
     if (route.mode === 'player') {
@@ -92,6 +105,17 @@ export default function App() {
 
     // -------------------------------- HOST --------------------------------
     if (route.mode === 'host') {
+      // The audience window never shows the PIN form or the dashboard.
+      if (route.sub === 'tv') {
+        if (host.live && host.phase !== 'idle') return <HostLive tv onExit={() => {}} />;
+        return (
+          <div className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
+            <img src="/rangers-logo.png" alt="Royal Rangers" className="mb-6 w-40" />
+            <h1 className="text-4xl font-black text-arena-gold sm:text-6xl">OSCAR ARENA</h1>
+            <p className="mt-3 text-lg text-white/60">The game will appear here shortly</p>
+          </div>
+        );
+      }
       // Restoring from a live session (refresh / airplane-mode recovery): show
       // the silent reconnect screen until auth + live session are back — never
       // flash the PIN form or a stale dashboard mid-restore.

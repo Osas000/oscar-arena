@@ -37,18 +37,20 @@ function deviceShape() {
   try {
     const s = window.screen;
     const sides = [s.width, s.height].sort((a, b) => a - b).join('x');
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    return `${sides}|${Math.round((window.devicePixelRatio || 1) * 10)}|${zone}|${navigator.maxTouchPoints || 0}`;
+    // Only what every browser on one phone agrees on (Firefox, Samsung and Chrome report touch points and fractions differently).
+    return `${sides}|${Math.round(window.devicePixelRatio || 1)}`;
   } catch { return ''; }
 }
 
 export const drawApi = {
   // public
+  device: (token) => call('/api/draw/device', { method: 'POST', body: { device: deviceShape(), token }, retries: 1 }),
   state: (full = false) => call(full ? '/api/draw/state?tickets=1' : '/api/draw/state', { retries: 2 }),
   register: (name, token, hp = '') => call('/api/draw/register', { method: 'POST', body: { name, token, hp, device: deviceShape() }, retries: 3 }),
   lookup: (token) => call('/api/draw/lookup', { method: 'POST', body: { token }, retries: 2 }),
   claim: (name, ticket, token) => call('/api/draw/claim', { method: 'POST', body: { name, ticket, token }, retries: 2 }),
   // host
+  addGuest: (id, name) => call(`/api/raffle/${id}/add`, { method: 'POST', body: { name }, admin: true }),
   create: (cfg) => call('/api/raffle', { method: 'POST', body: cfg, admin: true }),
   active: () => call('/api/raffle/active', { admin: true }),
   setStatus: (id, status) => call(`/api/raffle/${id}/status`, { method: 'POST', body: { status }, admin: true }),

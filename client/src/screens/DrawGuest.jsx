@@ -22,6 +22,7 @@ export default function DrawGuest() {
     return mem && mem.ticket ? { name: mem.name, ticket: mem.ticket } : null;
   });
   const [removed, setRemoved] = useState(false);
+  const [blocked, setBlocked] = useState(null); // { name } when this phone already holds a ticket in another browser
   const [name, setName] = useState('');
   const [hp, setHp] = useState('');
   const [busy, setBusy] = useState(false);
@@ -83,6 +84,8 @@ export default function DrawGuest() {
         }
         setEntry(null);
         ticketMemory.save({ token });
+        // Another browser on this same phone may already hold a ticket: say so instead of showing the form.
+        try { const d = await drawApi.device(token); if (!cancelled) setBlocked(d.used ? { name: d.name } : null); } catch { /* the sign-up still checks */ }
       } catch { /* offline: keep showing the remembered ticket */ }
     })();
     return () => { cancelled = true; };
@@ -102,6 +105,7 @@ export default function DrawGuest() {
       setEntry({ name: r.entry.name, ticket: r.entry.ticket });
       ticketMemory.save({ token, name: r.entry.name, ticket: r.entry.ticket, at: Date.now(), raffleId: state ? state.id : null });
     } catch (e2) {
+      if (e2.code === 'DEVICE_USED') setBlocked({ name: '' });
       setErr(e2.message || 'Could not join. Please try again.');
     } finally { setBusy(false); }
   };
@@ -180,6 +184,16 @@ export default function DrawGuest() {
         <p className="mt-2 max-w-xs text-sm text-white/60">Please speak to the host if you think this is a mistake.</p>
       </Centered>
     );
+  } else if (blocked) {
+    body = (
+      <Centered>
+        <div className="mb-3 text-5xl">✅</div>
+        <h2 className="text-2xl font-black text-white">This phone already has a ticket</h2>
+        <p className="mt-2 max-w-xs text-sm text-white/60">
+          {blocked.name ? `Registered as ${blocked.name}. ` : ''}Open the same browser you first used to see your number. If you think this is a mistake, please speak to the host.
+        </p>
+      </Centered>
+    );
   } else if (state.status !== 'open') {
     body = (
       <Centered>
@@ -197,7 +211,7 @@ export default function DrawGuest() {
 
           <label htmlFor="draw-name" className="mt-6 mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/55">Your name</label>
           <input id="draw-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={30}
-            autoCapitalize="words" autoComplete="name" enterKeyHint="go" placeholder="e.g. Grace Okoro"
+            autoCapitalize="words" autoComplete="off" autoCorrect="off" spellCheck={false} name="oscar-draw-guest" data-lpignore="true" enterKeyHint="go" placeholder="e.g. Grace Okoro"
             className="w-full rounded-2xl border-2 border-white/15 bg-white/5 px-4 py-3.5 text-lg font-semibold text-white outline-none placeholder:text-white/30 focus:border-arena-gold" />
           {/* honeypot: real people never see or fill this */}
           <input value={hp} onChange={(e) => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true"

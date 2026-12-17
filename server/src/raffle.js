@@ -188,6 +188,25 @@ function pickFreeTicket(raffle) {
 
 const entryView = (e) => ({ id: e.id, name: e.name, ticket: e.ticket, token: e.token });
 
+const deviceKeyOf = (device, ip) => (device && ip
+  ? crypto.createHash('sha256').update(`${ip}|${String(device).slice(0, 120)}`).digest('hex')
+  : null);
+
+/**
+ * Before the sign-up form is shown: does this phone (network address + screen) already hold a ticket in the active raffle?
+ * Only a masked first name comes back, never the ticket, so nobody can read another person's number.
+ */
+export function deviceStatus({ device, ip, token } = {}) {
+  const raffle = getActive();
+  const key = deviceKeyOf(device, ip);
+  if (!raffle || !key) return { used: false };
+  const rows = db.prepare('SELECT name, token FROM raffle_entries WHERE raffle_id = ? AND removed = 0 AND device_key = ?').all(raffle.id, key);
+  if (!rows.length || rows.some((r) => r.token === token)) return { used: false };
+  const parts = rows[0].name.split(' ');
+  const masked = parts.length > 1 ? `${parts[0]} ${parts[parts.length - 1][0]}.` : `${parts[0].slice(0, 1)}***`;
+  return { used: true, name: masked };
+}
+
 /**
  * Register a guest. One phone (token) = one ticket: registering again returns
  * the SAME ticket. Runs in one transaction so two guests can never get the same
@@ -209,9 +228,7 @@ export function register({ raffleId, name, token, hp, device, ip } = {}) {
   // One name once, and one phone once even from a second browser (same network address + same screen).
   const same = (s) => String(s).toLowerCase().replace(/\s+/g, ' ').trim();
   const live = db.prepare('SELECT name, device_key FROM raffle_entries WHERE raffle_id = ? AND removed = 0').all(raffle.id);
-  const deviceKey = device && ip
-    ? crypto.createHash('sha256').update(`${ip}|${String(device).slice(0, 120)}`).digest('hex')
-    : null;
+  const deviceKey = deviceKeyOf(device, ip);
   if (deviceKey && live.some((e) => e.device_key === deviceKey)) {
     throw new RaffleError('DEVICE_USED', 'This phone already has a ticket. If that is wrong, please see the host.');
   }
