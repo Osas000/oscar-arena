@@ -7,6 +7,7 @@ import { drawApi, downloadHostFile, autosave, padTicket, ordinalOf, GUEST_URL } 
 import { useRaffleLive } from '../lib/useRaffleLive.js';
 import { raffleReportPdf } from '../lib/pdf.js';
 import { openProjector } from '../lib/projector.js';
+import TvRemote from '../components/TvRemote.jsx';
 
 const ROW_LIMIT = 100;
 
@@ -18,6 +19,13 @@ export default function HostRaffle({ onBack }) {
   const [entries, setEntries] = useState([]);
   const [history, setHistory] = useState([]);
   const [onePhone, setOnePhoneState] = useState(false);
+  const tvWin = useRef(null);
+  const [tvOpen, setTvOpen] = useState(false);
+  useEffect(() => {
+    if (!tvOpen) return undefined;
+    const t = setInterval(() => { if (tvWin.current?.closed) setTvOpen(false); }, 1000);
+    return () => clearInterval(t);
+  }, [tvOpen]);
   const [busy, setBusy] = useState('');
   const [toast, setToast] = useState(null);
   const [peek, setPeek] = useState(null);       // the latest winner, shown to the host only AFTER the big screen reveals it
@@ -176,8 +184,9 @@ export default function HostRaffle({ onBack }) {
   const stageUrl = `${window.location.origin}/#/draw/stage/tv`;
   const projectTv = async () => {
     const r = await openProjector(stageUrl);
+    if (r.opened) { tvWin.current = r.win; setTvOpen(true); }
     if (!r.opened) flash('The browser blocked the pop-up. Allow pop-ups for this site and press the button again.', 'err');
-    else if (r.second) flash('Showing on your second screen. Click once on it to fill the screen.');
+    else if (r.second) flash('Showing on your second screen. Use the TV remote at the bottom: Full screen, then Next.');
     else flash('No second screen found. Windows: press Win+P and choose Extend, then press this button again.', 'err');
   };
   const auto = autosave.load();
@@ -299,7 +308,7 @@ export default function HostRaffle({ onBack }) {
               <Btn onClick={() => window.open(`${window.location.origin}/#/draw/poster`, '_blank', 'noopener')}>🖨 Print poster</Btn>
               <Btn onClick={() => copy(GUEST_URL, 'Guest link')}>📋 Copy guest link</Btn>
             </div>
-            <p className="mt-3 text-xs leading-relaxed text-white/50">Plug in the TV (HDMI), press <b>Win + P</b> and choose <b>Extend</b>. Press <b>Project to TV</b>, then click once on the TV window to fill the screen. You can now work and spin here while the TV only shows the draw.</p>
+            <p className="mt-3 text-xs leading-relaxed text-white/50">Plug in the TV (HDMI), press <b>Win + P</b> and choose <b>Extend</b>. Press <b>Project to TV</b>, then use the <b>TV remote</b> at the bottom of this page: <b>Full screen</b>, then <b>Next</b>. You can now work and spin here while the TV only shows the draw.</p>
             <p className="mt-2 break-all text-center font-mono text-xs text-white/40">{GUEST_URL}</p>
           </section>
 
@@ -378,6 +387,7 @@ export default function HostRaffle({ onBack }) {
       )}
       {/* hidden file input for the setup screen's restore button */}
       {(noRaffle || showSetup) && <input ref={fileRef} type="file" accept="application/json,.json" onChange={onPickFile} className="hidden" />}
+      {tvOpen && <><div className="h-24" /><TvRemote winRef={tvWin} showNext onClose={() => setTvOpen(false)} /></>}
     </Shell>
   );
 }

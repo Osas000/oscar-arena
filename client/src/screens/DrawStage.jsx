@@ -6,22 +6,43 @@ import QrCode from '../components/QrCode.jsx';
 import { GUEST_URL, padTicket, ordinalOf } from '../lib/draw.js';
 import { useRaffleLive } from '../lib/useRaffleLive.js';
 import { confettiBurst } from '../lib/confetti.js';
-import { initAudio, tick, startMusic, stopMusic, playSpin, playApplause, playPodium } from '../lib/audio.js';
+import { listenForRemote, reportToHost } from '../lib/projector.js';
+import { initAudio, tick, startMusic, stopMusic, playSpin, playApplause, playPodium, setSoundEnabled, isSoundEnabled } from '../lib/audio.js';
 
 const WELCOME = 'Welcome to Oscar Raffle Draw';
 const big = (vh) => ({ fontSize: `clamp(1.1rem, ${vh}vh, 14rem)` });
 const gold = 'rounded-2xl bg-arena-gold px-8 py-3 font-black text-arena-navy shadow-xl';
 
+// A deep, slow male voice when the device has one (Windows: Microsoft David/Guy/Mark; Chrome: Google UK English Male), plus a low pitch.
+const DEEP_VOICES = [/google uk english male/i, /microsoft (guy|david|mark|ryan|christopher|eric|george)/i, /daniel/i, /\bmale\b/i, /\balex\b/i, /\bfred\b/i];
+function pickVoice() {
+  const all = (window.speechSynthesis.getVoices() || []).filter((v) => /^en/i.test(v.lang));
+  for (const re of DEEP_VOICES) { const v = all.find((x) => re.test(x.name)); if (v) return v; }
+  return all[0] || null;
+}
 function speak(onDone) {
   try {
+    if (!isSoundEnabled()) { if (onDone) onDone(); return; }
     const s = window.speechSynthesis;
     s.cancel();
-    const u = new window.SpeechSynthesisUtterance(`${WELCOME}!`);
-    u.rate = 0.85;
-    u.volume = 1;
-    u.onend = () => onDone && onDone();
-    u.onerror = () => onDone && onDone();
-    s.speak(u);
+    const go = () => {
+      const u = new window.SpeechSynthesisUtterance(`${WELCOME}!`);
+      const v = pickVoice();
+      if (v) u.voice = v;
+      u.pitch = 0.4;
+      u.rate = 0.8;
+      u.volume = 1;
+      u.onend = () => onDone && onDone();
+      u.onerror = () => onDone && onDone();
+      s.speak(u);
+    };
+    if (s.getVoices().length) go();
+    else { // the voice list loads late on some browsers
+      let fired = false;
+      const once = () => { if (!fired) { fired = true; go(); } };
+      s.addEventListener('voiceschanged', once, { once: true });
+      setTimeout(once, 600);
+    }
   } catch { if (onDone) onDone(); /* no voice on this device */ }
 }
 
@@ -104,6 +125,28 @@ export default function DrawStage() {
 
   const enter = () => { try { sessionStorage.setItem('oscar-stage-in', '1'); } catch { /* ignore */ } setEntered(true); };
 
+  // Speaker button / remote: say the welcome again AND write it out again from the first word.
+  const [welcomeKey, setWelcomeKey] = useState(0);
+  const [muted, setMuted] = useState(() => !isSoundEnabled());
+  const replayWelcome = () => {
+    if (enteredRef.current) return;
+    initAudio(); stopMusic();
+    setWelcomeKey((k) => k + 1);
+    speak();
+  };
+  const toggleSound = () => {
+    const next = !isSoundEnabled();
+    setSoundEnabled(next);
+    setMuted(!next);
+    if (!next) { stopMusic(); try { window.speechSynthesis.cancel(); } catch { /* none */ } }
+    else { initAudio(); if (enteredRef.current) startMusic(); }
+  };
+  useEffect(() => {
+    reportToHost({ entered, muted });
+    const t = setInterval(() => reportToHost({ entered, muted }), 2000); // so a remote opened later still learns the state
+    return () => clearInterval(t);
+  }, [entered, muted]);
+
   const onSpin = useCallback((p) => {
     clearTimers();
     enter();
@@ -164,6 +207,13 @@ export default function DrawStage() {
     navigator.wakeLock?.request('screen').catch(() => {});
     return () => { window.removeEventListener('pointerdown', go); document.removeEventListener('fullscreenchange', sync); };
   }, []);
+  // Commands from the laptop's TV remote.
+  useEffect(() => listenForRemote({
+    next: () => { initAudio(); window.speechSynthesis?.cancel(); enter(); },
+    speak: () => replayWelcome(),
+    sound: () => toggleSound(),
+    fullscreen: () => { initAudio(); if (enteredRef.current) startMusic(); },
+  }), []); // eslint-disable-line react-hooks/exhaustive-deps
   // Hide the mouse pointer on the TV a moment after it stops moving.
   useEffect(() => {
     let t;
@@ -193,7 +243,7 @@ export default function DrawStage() {
     body = (
       <div className="flex flex-1 flex-col items-center justify-center gap-[5vh] text-center">
         <Logo size={120} />
-        <h1 className="font-black text-white" style={big(9)} aria-label={WELCOME}>
+        <h1 key={welcomeKey} className="font-black text-white" style={big(9)} aria-label={WELCOME}>
           {WELCOME.split(' ').map((word, i) => (
             <motion.span key={word} className="mx-[1vw] inline-block" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.4 }}>{word}</motion.span>
           ))}
@@ -248,9 +298,10 @@ export default function DrawStage() {
         <div className="font-black text-white" style={big(2.8)}>OSCAR <span className="text-arena-gold">DRAW</span></div>
         <div className="flex items-center gap-3">
           {!entered && (
-            <button onClick={() => { initAudio(); stopMusic(); speak(); }} aria-label="Play the welcome voice again" title="Play the welcome voice again"
+            <button onClick={replayWelcome} aria-label="Play the welcome voice again" title="Play the welcome voice again"
               className="rounded-full bg-arena-gold px-4 py-2 font-black text-arena-navy shadow-lg" style={big(3)}>🔊</button>
           )}
+          <button onClick={toggleSound} className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold text-white opacity-40 hover:opacity-100">{muted ? 'Sound off' : 'Sound on'}</button>
           <button onClick={full} className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold text-white opacity-40 hover:opacity-100">{isFull ? 'Exit full screen' : 'Full screen'}</button>
         </div>
       </header>

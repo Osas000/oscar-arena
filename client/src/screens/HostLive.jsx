@@ -11,7 +11,8 @@ import { confettiBurst } from '../lib/confetti.js';
 import { playCorrect, initAudio, startMusic, stopMusic, playApplause, playPodium, playReveal, playRegister } from '../lib/audio.js';
 import QrCode from '../components/QrCode.jsx';
 import { qrSvg, SITE_URL } from '../lib/draw.js';
-import { openProjector } from '../lib/projector.js';
+import { openProjector, listenForRemote } from '../lib/projector.js';
+import TvRemote from '../components/TvRemote.jsx';
 
 // Where the QR code sends phones: the play screen, where they type the game PIN and their name.
 const PLAY_URL = `${SITE_URL}/#/player`;
@@ -73,10 +74,11 @@ export default function HostLive({ onExit, tv = false }) {
       navigator.wakeLock?.request('screen').then((l) => { lock = l; }).catch(() => {});
     };
     move();
+    const unlisten = listenForRemote({ fullscreen: initAudio });
     window.addEventListener('mousemove', move);
     window.addEventListener('click', click);
     document.addEventListener('fullscreenchange', change);
-    return () => { clearTimeout(timer); lock?.release?.(); window.removeEventListener('mousemove', move); window.removeEventListener('click', click); document.removeEventListener('fullscreenchange', change); };
+    return () => { unlisten(); clearTimeout(timer); lock?.release?.(); window.removeEventListener('mousemove', move); window.removeEventListener('click', click); document.removeEventListener('fullscreenchange', change); };
   }, [tv]);
 
   useEffect(() => {
@@ -344,6 +346,7 @@ export default function HostLive({ onExit, tv = false }) {
           </motion.div>
         )}
       </AnimatePresence>
+      {!tv && tvOpen && <><div className="h-24" /><TvRemote winRef={tvWin} onClose={() => setTvOpen(false)} /></>}
     </div>
   );
 }

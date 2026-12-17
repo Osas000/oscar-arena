@@ -17,3 +17,41 @@ export async function openProjector(url, name = 'oscar-stage') {
   w.focus?.();
   return { opened: true, second, win: w };
 }
+
+// Laptop -> TV window commands, so nobody has to drag the mouse across to the TV.
+// 'delegate' hands the laptop's click to the TV window, which lets it go full screen (Chrome and Edge).
+export function sendToTv(win, command) {
+  if (!win || win.closed) return;
+  const options = { targetOrigin: window.location.origin };
+  if (command === 'fullscreen') options.delegate = 'fullscreen';
+  try { win.postMessage({ oscarTv: command }, options); } catch { win.postMessage({ oscarTv: command }, window.location.origin); }
+}
+
+// Runs inside the TV window: tells the laptop what the TV is showing, so the remote only offers buttons that make sense.
+export function reportToHost(state) {
+  try { window.opener?.postMessage({ oscarTvState: state }, window.location.origin); } catch { /* no opener */ }
+}
+
+// Runs on the laptop: calls back with { entered, muted } whenever the TV window reports.
+export function listenForTvState(winRef, cb) {
+  const on = (e) => {
+    if (e.origin !== window.location.origin || !e.data?.oscarTvState || e.source !== winRef.current) return;
+    cb(e.data.oscarTvState);
+  };
+  window.addEventListener('message', on);
+  return () => window.removeEventListener('message', on);
+}
+
+// Runs inside the TV window.
+export function listenForRemote(handlers) {
+  const on = (e) => {
+    if (e.origin !== window.location.origin || !e.data?.oscarTv) return;
+    if (e.data.oscarTv === 'fullscreen') {
+      const p = document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.();
+      p?.catch?.(() => {});
+    }
+    handlers[e.data.oscarTv]?.();
+  };
+  window.addEventListener('message', on);
+  return () => window.removeEventListener('message', on);
+}
