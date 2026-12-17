@@ -939,6 +939,246 @@
             "correct": true
           }
         ]
+      },
+      {
+        "type": "mc",
+        "prompt": "What was the name of Abraham’s father?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Nahor",
+            "correct": false
+          },
+          {
+            "text": "Haran",
+            "correct": false
+          },
+          {
+            "text": "Terah",
+            "correct": true
+          },
+          {
+            "text": "Lot",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "How many people were saved in Noah’s ark?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Two",
+            "correct": false
+          },
+          {
+            "text": "Eight",
+            "correct": true
+          },
+          {
+            "text": "Seven",
+            "correct": false
+          },
+          {
+            "text": "Twelve",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Who was the first Christian martyr?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "James",
+            "correct": false
+          },
+          {
+            "text": "Peter",
+            "correct": false
+          },
+          {
+            "text": "Paul",
+            "correct": false
+          },
+          {
+            "text": "Stephen",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Which judge of Israel was left-handed?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Gideon",
+            "correct": false
+          },
+          {
+            "text": "Samson",
+            "correct": false
+          },
+          {
+            "text": "Ehud",
+            "correct": true
+          },
+          {
+            "text": "Jephthah",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "For how many pieces of silver was Joseph sold?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Thirty",
+            "correct": false
+          },
+          {
+            "text": "Forty",
+            "correct": false
+          },
+          {
+            "text": "Twenty",
+            "correct": true
+          },
+          {
+            "text": "Ten",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Who fell from a window while Paul was preaching?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Eutychus",
+            "correct": true
+          },
+          {
+            "text": "Timothy",
+            "correct": false
+          },
+          {
+            "text": "Titus",
+            "correct": false
+          },
+          {
+            "text": "Onesimus",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Which prophet was fed by ravens?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Elijah",
+            "correct": true
+          },
+          {
+            "text": "Elisha",
+            "correct": false
+          },
+          {
+            "text": "Jonah",
+            "correct": false
+          },
+          {
+            "text": "Amos",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "How many books are in the Old Testament of the Protestant Bible?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "39",
+            "correct": true
+          },
+          {
+            "text": "27",
+            "correct": false
+          },
+          {
+            "text": "46",
+            "correct": false
+          },
+          {
+            "text": "66",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Where did Jesus perform His first miracle?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Capernaum",
+            "correct": false
+          },
+          {
+            "text": "Nazareth",
+            "correct": false
+          },
+          {
+            "text": "Cana",
+            "correct": true
+          },
+          {
+            "text": "Bethany",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "With how many men did Gideon defeat the Midianites?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "3,000",
+            "correct": false
+          },
+          {
+            "text": "1,000",
+            "correct": false
+          },
+          {
+            "text": "120",
+            "correct": false
+          },
+          {
+            "text": "300",
+            "correct": true
+          }
+        ]
       }
     ]
   }
