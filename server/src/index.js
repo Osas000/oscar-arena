@@ -11,7 +11,7 @@ import dotenv from 'dotenv';
 import { ENV, uuid } from './config.js';
 import * as engine from './engine.js';
 import { closeDb } from './db.js';
-import { getAdminPin, setAdminPin } from './settings.js';
+import { getAdminPin, setAdminPin, getOnePhone, setOnePhone } from './settings.js';
 import * as raffle from './raffle.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -171,6 +171,7 @@ app.post('/api/raffle', hostAuth, raffleRoute((req) => {
   announceNew(state);
   return { state };
 }));
+app.post('/api/raffle/one-phone', hostAuth, raffleRoute((req) => ({ onePhone: setOnePhone((req.body || {}).on === true) })));
 app.get('/api/raffle/active', hostAuth, raffleRoute(() => {
   const r = raffle.getActive();
   return r ? { state: raffle.publicState(r.id, { tickets: true }), entries: raffle.listEntries(r.id), history: raffle.history(r.id) } : { state: null };

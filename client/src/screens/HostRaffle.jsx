@@ -17,6 +17,7 @@ export default function HostRaffle({ onBack }) {
   const [bootErr, setBootErr] = useState('');
   const [entries, setEntries] = useState([]);
   const [history, setHistory] = useState([]);
+  const [onePhone, setOnePhoneState] = useState(false);
   const [busy, setBusy] = useState('');
   const [toast, setToast] = useState(null);
   const [peek, setPeek] = useState(null);       // the latest winner, shown to the host only AFTER the big screen reveals it
@@ -59,6 +60,7 @@ export default function HostRaffle({ onBack }) {
       const r = await drawApi.active();
       setEntries(r.entries || []);
       setHistory(r.history || []);
+      setOnePhoneState(Boolean(r.onePhone));
       setBoot('ready');
     } catch (e) {
       if (e.status === 401) { setBootErr('The admin PIN was not accepted. Sign out and sign in again.'); setBoot('error'); return; }
@@ -123,6 +125,11 @@ export default function HostRaffle({ onBack }) {
   const download = (kind) => run(`dl:${kind}`, () => (kind === 'json'
     ? downloadHostFile(`/api/raffle/${state.id}/backup`, 'oscar-draw-backup.json')
     : downloadHostFile(`/api/raffle/${state.id}/csv`, 'oscar-draw-entries.csv')), 'Downloaded');
+
+  const toggleOnePhone = () => {
+    if (!onePhone && !window.confirm('Block a second ticket from the same phone? In a big crowd this can also block different people with similar phones. You can add them with Add guest.')) return;
+    run('onephone', async () => { const r = await drawApi.setOnePhone(!onePhone); setOnePhoneState(r.onePhone); });
+  };
 
   const addGuest = () => {
     const name = (window.prompt('Full name of the guest to add:') || '').trim();
@@ -355,6 +362,7 @@ export default function HostRaffle({ onBack }) {
             <div className="mt-3 grid grid-cols-2 gap-2">
               <Btn onClick={() => download('json')} disabled={!!busy}>⬇ Backup file</Btn>
               <Btn onClick={() => download('csv')} disabled={!!busy}>⬇ List (CSV)</Btn>
+              <Btn onClick={toggleOnePhone} disabled={!!busy}>📱 One-phone block: {onePhone ? 'ON' : 'OFF'}</Btn>
               <Btn onClick={addGuest} disabled={!!busy}>➕ Add guest</Btn>
               <Btn onClick={downloadPdf} disabled={!!busy} gold>⬇ List (PDF)</Btn>
               <Btn onClick={() => fileRef.current && fileRef.current.click()} disabled={!!busy}>⬆ Restore from file</Btn>

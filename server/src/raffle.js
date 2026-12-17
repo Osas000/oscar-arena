@@ -10,6 +10,7 @@
 //   raffle-s:<id>    stage + host remote -> also draw:spin with the final ticket
 //   entry:<token>    one guest's phone    -> draw:won after the reveal
 import crypto from 'node:crypto';
+import { getOnePhone } from './settings.js';
 import { db } from './db.js';
 import { uuid } from './config.js';
 
@@ -199,7 +200,7 @@ const deviceKeyOf = (device, ip) => (device && ip
 export function deviceStatus({ device, ip, token } = {}) {
   const raffle = getActive();
   const key = deviceKeyOf(device, ip);
-  if (!raffle || !key) return { used: false };
+  if (!raffle || !key || !getOnePhone()) return { used: false };
   const rows = db.prepare('SELECT name, token FROM raffle_entries WHERE raffle_id = ? AND removed = 0 AND device_key = ?').all(raffle.id, key);
   if (!rows.length || rows.some((r) => r.token === token)) return { used: false };
   const parts = rows[0].name.split(' ');
@@ -229,7 +230,7 @@ export function register({ raffleId, name, token, hp, device, ip } = {}) {
   const same = (s) => String(s).toLowerCase().replace(/\s+/g, ' ').trim();
   const live = db.prepare('SELECT name, device_key FROM raffle_entries WHERE raffle_id = ? AND removed = 0').all(raffle.id);
   const deviceKey = deviceKeyOf(device, ip);
-  if (deviceKey && live.some((e) => e.device_key === deviceKey)) {
+  if (deviceKey && getOnePhone() && live.some((e) => e.device_key === deviceKey)) {
     throw new RaffleError('DEVICE_USED', 'This phone already has a ticket. If that is wrong, please see the host.');
   }
   if (live.some((e) => same(e.name) === same(clean))) {

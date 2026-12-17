@@ -50,6 +50,7 @@ export const drawApi = {
   lookup: (token) => call('/api/draw/lookup', { method: 'POST', body: { token }, retries: 2 }),
   claim: (name, ticket, token) => call('/api/draw/claim', { method: 'POST', body: { name, ticket, token }, retries: 2 }),
   // host
+  setOnePhone: (on) => call('/api/raffle/one-phone', { method: 'POST', body: { on }, admin: true }),
   addGuest: (id, name) => call(`/api/raffle/${id}/add`, { method: 'POST', body: { name }, admin: true }),
   create: (cfg) => call('/api/raffle', { method: 'POST', body: cfg, admin: true }),
   active: () => call('/api/raffle/active', { admin: true }),

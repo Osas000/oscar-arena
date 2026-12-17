@@ -80,6 +80,7 @@ try {
   await step('one phone, two browsers', async () => {
     await api('POST', '/api/raffle', { title: 'Final check', rangeMin: 1000, rangeMax: 2999, prizes: [{ position: 1, label: 'Grand Prize' }, { position: 2, label: 'Second Prize' }, { position: 3, label: 'Third Prize' }], drawOrder: [3, 2, 1] });
     id = (await api('GET', '/api/raffle/active')).state.id;
+    await api('POST', '/api/raffle/one-phone', { on: true });
     const phone = { viewport: { width: 360, height: 800 }, hasTouch: true, deviceScaleFactor: 3 };
     const a = await (await newCtx(phone)).newPage();
     await a.goto(`${base}/draw`);

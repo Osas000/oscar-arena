@@ -33,3 +33,12 @@ export function setAdminPin(pin) {
   ).run(KEY, pin);
   return pin;
 }
+// "One phone, one ticket" (network address + screen size). OFF by default: in a big crowd on shared Wi-Fi
+// many different phones look alike, so turning it on can block genuine guests.
+export function getOnePhone() {
+  return db.prepare('SELECT value FROM settings WHERE key = ?').get('one_phone')?.value === '1';
+}
+export function setOnePhone(on) {
+  db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run('one_phone', on ? '1' : '0');
+  return Boolean(on);
+}
