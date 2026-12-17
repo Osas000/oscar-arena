@@ -582,261 +582,93 @@
     "questions": [
       {
         "type": "mc",
-        "prompt": "In Genesis 7:2, how did Noah take the clean animals?",
+        "prompt": "Who is the first person the Bible calls a \"Hebrew\"?",
         "time_limit": 20,
         "points": 1000,
         "options": [
           {
-            "text": "By sevens",
+            "text": "Isaac",
+            "correct": false
+          },
+          {
+            "text": "Eber",
+            "correct": false
+          },
+          {
+            "text": "Abram",
             "correct": true
           },
           {
-            "text": "By twos",
-            "correct": false
-          },
-          {
-            "text": "By threes",
-            "correct": false
-          },
-          {
-            "text": "By tens",
+            "text": "Jacob",
             "correct": false
           }
         ]
       },
       {
         "type": "mc",
-        "prompt": "Who lived the longest in the Bible?",
+        "prompt": "In Jonah 1:17, what does the Bible say swallowed Jonah?",
         "time_limit": 20,
         "points": 1000,
         "options": [
           {
-            "text": "Adam",
+            "text": "A shark",
             "correct": false
           },
           {
-            "text": "Noah",
+            "text": "A whale",
             "correct": false
           },
           {
-            "text": "Jared",
-            "correct": false
-          },
-          {
-            "text": "Methuselah",
-            "correct": true
-          }
-        ]
-      },
-      {
-        "type": "mc",
-        "prompt": "Who actually shaved off Samson’s hair?",
-        "time_limit": 20,
-        "points": 1000,
-        "options": [
-          {
-            "text": "Delilah herself",
-            "correct": false
-          },
-          {
-            "text": "A Philistine king",
-            "correct": false
-          },
-          {
-            "text": "A man Delilah called",
+            "text": "A great fish",
             "correct": true
           },
           {
-            "text": "Samson’s servant",
+            "text": "A sea serpent",
             "correct": false
           }
         ]
       },
       {
         "type": "mc",
-        "prompt": "How many days had Lazarus been in the tomb when Jesus came?",
+        "prompt": "Which fruit does Genesis say Eve ate in the garden?",
         "time_limit": 20,
         "points": 1000,
         "options": [
           {
-            "text": "Three",
+            "text": "An apple",
             "correct": false
           },
           {
-            "text": "Two",
-            "correct": false
-          },
-          {
-            "text": "Seven",
-            "correct": false
-          },
-          {
-            "text": "Four",
-            "correct": true
-          }
-        ]
-      },
-      {
-        "type": "mc",
-        "prompt": "On which day did God make the sun, moon and stars?",
-        "time_limit": 20,
-        "points": 1000,
-        "options": [
-          {
-            "text": "First",
-            "correct": false
-          },
-          {
-            "text": "Second",
-            "correct": false
-          },
-          {
-            "text": "Fourth",
+            "text": "The Bible does not name it",
             "correct": true
           },
           {
-            "text": "Sixth",
+            "text": "A pomegranate",
+            "correct": false
+          },
+          {
+            "text": "A fig",
             "correct": false
           }
         ]
       },
       {
         "type": "mc",
-        "prompt": "Who was chosen to replace Judas?",
+        "prompt": "How many wise men does Matthew 2 say visited the child Jesus?",
         "time_limit": 20,
         "points": 1000,
         "options": [
           {
-            "text": "Matthias",
+            "text": "It does not give a number",
             "correct": true
           },
           {
-            "text": "Barnabas",
-            "correct": false
-          },
-          {
-            "text": "Silas",
-            "correct": false
-          },
-          {
-            "text": "Stephen",
-            "correct": false
-          }
-        ]
-      },
-      {
-        "type": "mc",
-        "prompt": "Which king saw the writing on the wall?",
-        "time_limit": 20,
-        "points": 1000,
-        "options": [
-          {
-            "text": "Nebuchadnezzar",
-            "correct": false
-          },
-          {
-            "text": "Darius",
-            "correct": false
-          },
-          {
-            "text": "Cyrus",
-            "correct": false
-          },
-          {
-            "text": "Belshazzar",
-            "correct": true
-          }
-        ]
-      },
-      {
-        "type": "mc",
-        "prompt": "How many times did Moses strike the rock in Numbers 20?",
-        "time_limit": 20,
-        "points": 1000,
-        "options": [
-          {
-            "text": "Once",
-            "correct": false
-          },
-          {
-            "text": "Three times",
-            "correct": false
-          },
-          {
-            "text": "Seven times",
-            "correct": false
-          },
-          {
-            "text": "Twice",
-            "correct": true
-          }
-        ]
-      },
-      {
-        "type": "mc",
-        "prompt": "What was the name of the servant whose ear Peter cut off?",
-        "time_limit": 20,
-        "points": 1000,
-        "options": [
-          {
-            "text": "Malachi",
-            "correct": false
-          },
-          {
-            "text": "Malchus",
-            "correct": true
-          },
-          {
-            "text": "Cornelius",
-            "correct": false
-          },
-          {
-            "text": "Demas",
-            "correct": false
-          }
-        ]
-      },
-      {
-        "type": "mc",
-        "prompt": "Who besides Elijah went to God without dying?",
-        "time_limit": 20,
-        "points": 1000,
-        "options": [
-          {
-            "text": "Moses",
-            "correct": false
-          },
-          {
-            "text": "Enoch",
-            "correct": true
-          },
-          {
-            "text": "Elisha",
-            "correct": false
-          },
-          {
-            "text": "Abraham",
-            "correct": false
-          }
-        ]
-      },
-      {
-        "type": "mc",
-        "prompt": "How many stones did David pick up to face Goliath?",
-        "time_limit": 20,
-        "points": 1000,
-        "options": [
-          {
-            "text": "One",
+            "text": "Twelve",
             "correct": false
           },
           {
             "text": "Three",
             "correct": false
-          },
-          {
-            "text": "Five",
-            "correct": true
           },
           {
             "text": "Seven",
@@ -846,140 +678,140 @@
       },
       {
         "type": "mc",
-        "prompt": "Where were the disciples first called Christians?",
+        "prompt": "Which king of Judah was only eight years old when he began to reign?",
         "time_limit": 20,
         "points": 1000,
         "options": [
           {
-            "text": "Jerusalem",
+            "text": "Joash",
             "correct": false
           },
           {
-            "text": "Antioch",
+            "text": "Uzziah",
+            "correct": false
+          },
+          {
+            "text": "Manasseh",
+            "correct": false
+          },
+          {
+            "text": "Josiah",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Which plague struck Egypt immediately BEFORE the death of the firstborn?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Hail",
+            "correct": false
+          },
+          {
+            "text": "Darkness",
             "correct": true
           },
           {
-            "text": "Rome",
+            "text": "Boils",
             "correct": false
           },
           {
-            "text": "Corinth",
+            "text": "Locusts",
             "correct": false
           }
         ]
       },
       {
         "type": "mc",
-        "prompt": "Which of these books never mentions God by name?",
+        "prompt": "According to Mark 16:9, who first saw Jesus after he rose from the dead?",
         "time_limit": 20,
         "points": 1000,
         "options": [
           {
-            "text": "Esther",
+            "text": "John",
+            "correct": false
+          },
+          {
+            "text": "Peter",
+            "correct": false
+          },
+          {
+            "text": "Thomas",
+            "correct": false
+          },
+          {
+            "text": "Mary Magdalene",
             "correct": true
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Which is the shortest verse in the King James Bible?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Rejoice in the Lord",
+            "correct": false
+          },
+          {
+            "text": "Pray without ceasing",
+            "correct": false
+          },
+          {
+            "text": "God is love",
+            "correct": false
+          },
+          {
+            "text": "Jesus wept",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Which of these women is NOT named in the genealogy of Jesus in Matthew 1?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Rahab",
+            "correct": false
           },
           {
             "text": "Ruth",
             "correct": false
           },
           {
-            "text": "Jonah",
+            "text": "Tamar",
             "correct": false
           },
           {
-            "text": "Obadiah",
-            "correct": false
-          }
-        ]
-      },
-      {
-        "type": "mc",
-        "prompt": "Whose donkey spoke to him?",
-        "time_limit": 20,
-        "points": 1000,
-        "options": [
-          {
-            "text": "Balak",
-            "correct": false
-          },
-          {
-            "text": "Gideon",
-            "correct": false
-          },
-          {
-            "text": "Balaam",
-            "correct": true
-          },
-          {
-            "text": "Saul",
-            "correct": false
-          }
-        ]
-      },
-      {
-        "type": "mc",
-        "prompt": "Who was the mother of John the Baptist?",
-        "time_limit": 20,
-        "points": 1000,
-        "options": [
-          {
-            "text": "Anna",
-            "correct": false
-          },
-          {
-            "text": "Martha",
-            "correct": false
-          },
-          {
-            "text": "Hannah",
-            "correct": false
-          },
-          {
-            "text": "Elizabeth",
+            "text": "Esther",
             "correct": true
           }
         ]
       },
       {
         "type": "mc",
-        "prompt": "What was the name of Abraham’s father?",
+        "prompt": "How many times did Naaman dip himself in the Jordan to be healed of leprosy?",
         "time_limit": 20,
         "points": 1000,
         "options": [
-          {
-            "text": "Nahor",
-            "correct": false
-          },
-          {
-            "text": "Haran",
-            "correct": false
-          },
-          {
-            "text": "Terah",
-            "correct": true
-          },
-          {
-            "text": "Lot",
-            "correct": false
-          }
-        ]
-      },
-      {
-        "type": "mc",
-        "prompt": "How many people were saved in Noah’s ark?",
-        "time_limit": 20,
-        "points": 1000,
-        "options": [
-          {
-            "text": "Two",
-            "correct": false
-          },
-          {
-            "text": "Eight",
-            "correct": true
-          },
           {
             "text": "Seven",
+            "correct": true
+          },
+          {
+            "text": "Three",
+            "correct": false
+          },
+          {
+            "text": "Ten",
             "correct": false
           },
           {
@@ -990,64 +822,64 @@
       },
       {
         "type": "mc",
-        "prompt": "Who was the first Christian martyr?",
+        "prompt": "Who was chosen to replace Judas Iscariot among the twelve apostles?",
         "time_limit": 20,
         "points": 1000,
         "options": [
           {
-            "text": "James",
-            "correct": false
-          },
-          {
-            "text": "Peter",
-            "correct": false
-          },
-          {
-            "text": "Paul",
-            "correct": false
-          },
-          {
-            "text": "Stephen",
-            "correct": true
-          }
-        ]
-      },
-      {
-        "type": "mc",
-        "prompt": "Which judge of Israel was left-handed?",
-        "time_limit": 20,
-        "points": 1000,
-        "options": [
-          {
-            "text": "Gideon",
-            "correct": false
-          },
-          {
-            "text": "Samson",
-            "correct": false
-          },
-          {
-            "text": "Ehud",
+            "text": "Matthias",
             "correct": true
           },
           {
-            "text": "Jephthah",
+            "text": "Silas",
+            "correct": false
+          },
+          {
+            "text": "Barnabas",
+            "correct": false
+          },
+          {
+            "text": "Timothy",
             "correct": false
           }
         ]
       },
       {
         "type": "mc",
-        "prompt": "For how many pieces of silver was Joseph sold?",
+        "prompt": "In Numbers 22, who saw the angel of the Lord first?",
         "time_limit": 20,
         "points": 1000,
         "options": [
           {
-            "text": "Thirty",
+            "text": "Both at the same moment",
             "correct": false
           },
           {
-            "text": "Forty",
+            "text": "Balak",
+            "correct": false
+          },
+          {
+            "text": "The donkey",
+            "correct": true
+          },
+          {
+            "text": "Balaam",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "For how many pieces of silver did Joseph’s brothers sell him?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Ten",
+            "correct": false
+          },
+          {
+            "text": "Fifty",
             "correct": false
           },
           {
@@ -1055,128 +887,176 @@
             "correct": true
           },
           {
-            "text": "Ten",
+            "text": "Thirty",
             "correct": false
           }
         ]
       },
       {
         "type": "mc",
-        "prompt": "Who fell from a window while Paul was preaching?",
+        "prompt": "Which of these books does NOT mention God by name?",
         "time_limit": 20,
         "points": 1000,
         "options": [
           {
-            "text": "Eutychus",
+            "text": "Ruth",
+            "correct": false
+          },
+          {
+            "text": "Esther",
             "correct": true
-          },
-          {
-            "text": "Timothy",
-            "correct": false
-          },
-          {
-            "text": "Titus",
-            "correct": false
-          },
-          {
-            "text": "Onesimus",
-            "correct": false
-          }
-        ]
-      },
-      {
-        "type": "mc",
-        "prompt": "Which prophet was fed by ravens?",
-        "time_limit": 20,
-        "points": 1000,
-        "options": [
-          {
-            "text": "Elijah",
-            "correct": true
-          },
-          {
-            "text": "Elisha",
-            "correct": false
           },
           {
             "text": "Jonah",
             "correct": false
           },
           {
-            "text": "Amos",
+            "text": "Daniel",
             "correct": false
           }
         ]
       },
       {
         "type": "mc",
-        "prompt": "How many books are in the Old Testament of the Protestant Bible?",
+        "prompt": "In which city were the disciples first called Christians?",
         "time_limit": 20,
         "points": 1000,
         "options": [
           {
-            "text": "39",
+            "text": "Antioch",
             "correct": true
           },
           {
-            "text": "27",
+            "text": "Damascus",
             "correct": false
           },
           {
-            "text": "46",
+            "text": "Rome",
             "correct": false
           },
           {
-            "text": "66",
+            "text": "Jerusalem",
             "correct": false
           }
         ]
       },
       {
         "type": "mc",
-        "prompt": "Where did Jesus perform His first miracle?",
+        "prompt": "What was the name of the high priest’s servant whose ear Peter cut off?",
         "time_limit": 20,
         "points": 1000,
         "options": [
           {
-            "text": "Capernaum",
-            "correct": false
-          },
-          {
-            "text": "Nazareth",
-            "correct": false
-          },
-          {
-            "text": "Cana",
+            "text": "Malchus",
             "correct": true
           },
           {
-            "text": "Bethany",
+            "text": "Caiaphas",
+            "correct": false
+          },
+          {
+            "text": "Annas",
+            "correct": false
+          },
+          {
+            "text": "Barabbas",
             "correct": false
           }
         ]
       },
       {
         "type": "mc",
-        "prompt": "With how many men did Gideon defeat the Midianites?",
+        "prompt": "According to Genesis 7:24, for how many days did the floodwaters prevail on the earth?",
         "time_limit": 20,
         "points": 1000,
         "options": [
           {
-            "text": "3,000",
+            "text": "365 days",
             "correct": false
           },
           {
-            "text": "1,000",
+            "text": "40 days",
             "correct": false
           },
           {
-            "text": "120",
-            "correct": false
-          },
-          {
-            "text": "300",
+            "text": "150 days",
             "correct": true
+          },
+          {
+            "text": "100 days",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "After Jesus fed the 4,000, how many baskets of leftovers were collected?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Seven",
+            "correct": true
+          },
+          {
+            "text": "Twelve",
+            "correct": false
+          },
+          {
+            "text": "Ten",
+            "correct": false
+          },
+          {
+            "text": "Five",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Which of Jacob’s twelve sons was born in the land of Canaan rather than in Paddan-aram?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Joseph",
+            "correct": false
+          },
+          {
+            "text": "Levi",
+            "correct": false
+          },
+          {
+            "text": "Benjamin",
+            "correct": true
+          },
+          {
+            "text": "Dan",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Who “walked with God, and was not, for God took him”?",
+        "time_limit": 20,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Moses",
+            "correct": false
+          },
+          {
+            "text": "Elijah",
+            "correct": false
+          },
+          {
+            "text": "Enoch",
+            "correct": true
+          },
+          {
+            "text": "Noah",
+            "correct": false
           }
         ]
       }
