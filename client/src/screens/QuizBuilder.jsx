@@ -95,15 +95,15 @@ export default function QuizBuilder({ quizId, onBack, onHost }) {
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               placeholder="Quiz title"
-              className="w-full bg-transparent text-base font-extrabold text-white outline-none placeholder:text-white/40 sm:text-lg"
+              className="font-display w-full bg-transparent text-xl font-bold tracking-wide text-white outline-none placeholder:text-white/40 sm:text-2xl"
             />
             <p className="text-xs text-white/50">{questions.length} question{questions.length === 1 ? '' : 's'}</p>
           </div>
         </div>
         <div className="flex shrink-0 gap-2">
-          <button onClick={onBack} className="rounded-lg bg-white/10 px-3 py-1.5 text-sm text-white/70 hover:bg-white/20">Back</button>
+          <button onClick={onBack} className="btn-ghost px-3 py-1.5 text-sm">Back</button>
           <motion.button whileTap={{ scale: 0.95 }} onClick={save} disabled={saving}
-            className="whitespace-nowrap rounded-lg bg-arena-gold px-3 py-1.5 text-sm font-bold text-arena-navy hover:brightness-110 disabled:opacity-60 sm:px-4">
+            className="btn-3d whitespace-nowrap px-4 py-1.5 text-sm sm:px-5">
             {saving ? 'Saving…' : 'Save'}
           </motion.button>
         </div>
@@ -115,11 +115,11 @@ export default function QuizBuilder({ quizId, onBack, onHost }) {
       <div className="space-y-5">
         {questions.map((q, qi) => (
           <motion.div key={q.id} layout initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}
-            className="rounded-2xl bg-white/5 p-4">
+            className="glass rounded-2xl p-4">
             <div className="mb-1 flex items-center justify-between">
-              <span className="text-xs font-bold text-arena-gold">QUESTION {qi + 1}</span>
+              <span className="font-display text-sm font-bold tracking-[0.2em] text-arena-gold">QUESTION {qi + 1}</span>
               <div className="flex gap-1">
-                <button onClick={removeQuestion} title="Remove question" className="rounded px-2 py-0.5 text-white/50 hover:bg-arena-red/30 hover:text-arena-red">✕</button>
+                <button onClick={() => removeQuestion(qi)} title="Remove question" className="rounded px-2 py-0.5 text-white/50 hover:bg-arena-red/30 hover:text-arena-red">✕</button>
               </div>
             </div>
             <textarea
@@ -127,7 +127,7 @@ export default function QuizBuilder({ quizId, onBack, onHost }) {
               onChange={(e) => update(qi, { prompt: e.target.value })}
               placeholder="Type the question here…"
               rows={2}
-              className="mb-3 w-full resize-none rounded-xl border-2 border-white/10 bg-white/5 px-3 py-2 font-semibold text-white outline-none focus:border-arena-gold"
+              className="field mb-3 resize-none px-3 py-2 font-semibold"
             />
             <div className="mb-3 flex items-center gap-3 text-sm">
               <label className="text-white/50">Time
@@ -176,7 +176,7 @@ export default function QuizBuilder({ quizId, onBack, onHost }) {
       </div>
 
       <button onClick={() => setQuestions((qs) => [...qs, freshQuestion()])}
-        className="mt-6 w-full rounded-2xl border-2 border-dashed border-white/20 py-4 font-bold text-white/70 hover:border-arena-gold hover:text-arena-gold">
+        className="font-display mt-6 w-full rounded-2xl border-2 border-dashed border-white/25 py-4 text-xl font-bold uppercase tracking-wider text-white/70 transition hover:border-arena-gold hover:bg-arena-gold/10 hover:text-arena-gold">
         + Add question
       </button>
     </div>

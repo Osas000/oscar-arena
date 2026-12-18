@@ -11,7 +11,7 @@ import { initAudio, tick, startMusic, stopMusic, playSpin, playApplause, playPod
 
 const WELCOME = 'Welcome to Oscar Raffle Draw';
 const big = (vh) => ({ fontSize: `clamp(1.1rem, ${vh}vh, 14rem)` });
-const gold = 'rounded-2xl bg-arena-gold px-8 py-3 font-black text-arena-navy shadow-xl';
+const gold = 'btn-3d font-display px-12 py-3 uppercase tracking-wider';
 
 // A deep, slow male voice when the device has one (Windows: Microsoft David/Guy/Mark; Chrome: Google UK English Male), plus a low pitch.
 const DEEP_VOICES = [/google uk english male/i, /microsoft (guy|david|mark|ryan|christopher|eric|george)/i, /daniel/i, /\bmale\b/i, /\balex\b/i, /\bfred\b/i];
@@ -63,10 +63,10 @@ function Wall({ numbers, lit }) {
   }
   tile = Math.min(tile, size.w / 4);
   return (
-    <div ref={box} className="min-h-0 w-full flex-1 overflow-hidden rounded-3xl bg-black/30 ring-2 ring-arena-gold/50">
+    <div ref={box} className="min-h-0 w-full flex-1 overflow-hidden glow-ring rounded-3xl bg-black/30 ring-2 ring-arena-gold/50">
       <div className="grid h-full content-center justify-center" style={{ gridTemplateColumns: `repeat(${cols}, ${tile - 1}px)`, gridAutoRows: `${tile / 1.7 - 1}px` }}>
         {numbers.map((t) => (
-          <div key={t} className={`m-[6%] flex items-center justify-center rounded-lg font-hud font-black tabular-nums ${lit === t ? 'z-10 scale-125 bg-arena-gold text-arena-navy shadow-[0_0_30px_#FFB81C]' : 'bg-white/10 text-white'}`}
+          <div key={t} className={`m-[6%] flex items-center justify-center rounded-lg font-hud font-black tabular-nums ${lit === t ? 'z-10 scale-125 bg-arena-gold text-arena-navy shadow-[0_0_30px_#FFB81C]' : 'bg-white/[0.09] text-white ring-1 ring-white/10'}`}
             style={{ fontSize: tile * 0.27 }}>{padTicket(t)}</div>
         ))}
       </div>
@@ -81,13 +81,13 @@ function Podium({ winners }) {
   const blocks = [[by(2), `${30 * k}vh`, 'from-slate-200 to-slate-500', 0.8, '🥈'], [by(1), `${42 * k}vh`, 'from-yellow-200 to-yellow-600', 1.6, '🏆'], [by(3), `${22 * k}vh`, 'from-amber-500 to-amber-900', 0.2, '🥉']];
   return (
     <div className="flex w-full flex-1 flex-col items-center justify-end">
-      <h2 className="mb-auto font-black text-white" style={big(6)}>Congratulations to our winners!</h2>
+      <h2 className="font-display text-gold-grad mb-auto font-bold uppercase tracking-wide" style={big(7)}>Congratulations to our winners!</h2>
       <div className="flex w-full max-w-[1400px] items-end justify-center gap-[1.5vw]">
         {blocks.map(([w, h, grad, delay, medal]) => w && (
           <div key={w.position} className="flex w-1/3 flex-col items-center text-center">
             <motion.div initial={{ opacity: 0, y: -60 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: delay + 0.5, type: 'spring' }}>
               <div style={big(8)}>{medal}</div>
-              <div className="break-words font-black text-white" style={big(5)}>{w.name}</div>
+              <div className="font-display break-words font-bold text-white" style={big(5.6)}>{w.name}</div>
               <div className="font-hud font-black text-arena-gold" style={big(4)}>#{padTicket(w.ticket)}</div>
             </motion.div>
             <motion.div initial={{ height: 0 }} animate={{ height: h }} transition={{ delay, duration: 0.8 }}
@@ -243,7 +243,7 @@ export default function DrawStage() {
     body = (
       <div className="flex flex-1 flex-col items-center justify-center gap-[5vh] text-center">
         <Logo size={120} />
-        <h1 key={welcomeKey} className="font-black text-white" style={big(9)} aria-label={WELCOME}>
+        <h1 key={welcomeKey} className="font-display text-gold-grad font-bold uppercase tracking-wide" style={big(10)} aria-label={WELCOME}>
           {WELCOME.split(' ').map((word, i) => (
             <motion.span key={word} className="mx-[1vw] inline-block" initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.4 }}>{word}</motion.span>
           ))}
@@ -259,12 +259,12 @@ export default function DrawStage() {
         <motion.div aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 -z-0 aspect-square w-[150vh] -translate-x-1/2 -translate-y-1/2 rounded-full"
           style={{ background: 'repeating-conic-gradient(from 0deg, rgba(255,184,28,0.20) 0deg 7deg, transparent 7deg 20deg)', WebkitMaskImage: 'radial-gradient(circle, #000 12%, transparent 62%)', maskImage: 'radial-gradient(circle, #000 12%, transparent 62%)' }}
           animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 40, ease: 'linear' }} />
-        <motion.p className="relative font-black uppercase tracking-[0.2em] text-arena-gold" style={big(5)}
+        <motion.p className="font-display relative font-bold uppercase tracking-[0.2em] text-arena-gold" style={big(5.6)}
           initial={{ y: -40, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.2 }}>{ordinalOf(reveal.position)} position · {reveal.label}</motion.p>
         <motion.div className="relative font-hud font-black text-white" style={{ fontSize: 'clamp(5rem, 32vh, 40rem)', lineHeight: 1.1 }}
           animate={{ textShadow: ['0 0 30px rgba(255,184,28,0.35)', '0 0 90px rgba(255,184,28,0.95)', '0 0 30px rgba(255,184,28,0.35)'] }}
           transition={{ repeat: Infinity, duration: 2.2 }}>#{padTicket(reveal.ticket)}</motion.div>
-        <motion.div className="relative font-black text-arena-gold" style={big(11)}
+        <motion.div className="font-display text-gold-grad relative font-bold" style={big(12)}
           initial={{ y: 50, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.5, type: 'spring' }}>{reveal.name}</motion.div>
       </motion.div>
     );
@@ -276,7 +276,7 @@ export default function DrawStage() {
     const open = state.status === 'open' && !spin;
     body = (
       <div className="flex min-h-0 flex-1 flex-col gap-[2vh]">
-        <p className="text-center font-black uppercase tracking-[0.2em] text-arena-gold" style={big(3.4)}>
+        <p className="font-display text-center font-bold uppercase tracking-[0.2em] text-arena-gold" style={big(4)}>
           {spin ? `Drawing ${spin.label}…` : open ? `Scan to join · ${state.count} registered` : `${numbers.length} numbers in the draw`}
         </p>
         <div className="flex min-h-0 flex-1 gap-[2vw]">
@@ -295,14 +295,14 @@ export default function DrawStage() {
   return (
     <div className="relative flex h-screen w-full flex-col overflow-hidden px-[3vw] py-[2.4vh]" style={{ cursor: idle && isFull ? 'none' : undefined }}>
       <header className="flex items-center justify-between gap-4">
-        <div className="font-black text-white" style={big(2.8)}>OSCAR <span className="text-arena-gold">DRAW</span></div>
+        <div className="font-display font-bold uppercase tracking-[0.12em] text-white" style={big(3.4)}>OSCAR <span className="text-gold-grad">DRAW</span></div>
         <div className="flex items-center gap-3">
           {!entered && (
             <button onClick={replayWelcome} aria-label="Play the welcome voice again" title="Play the welcome voice again"
-              className="rounded-full bg-arena-gold px-4 py-2 font-black text-arena-navy shadow-lg" style={big(3)}>🔊</button>
+              className="btn-3d radar rounded-full px-5 py-2" style={big(3)}>🔊</button>
           )}
-          <button onClick={toggleSound} className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold text-white opacity-40 hover:opacity-100">{muted ? 'Sound off' : 'Sound on'}</button>
-          <button onClick={full} className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold text-white opacity-40 hover:opacity-100">{isFull ? 'Exit full screen' : 'Full screen'}</button>
+          <button onClick={toggleSound} className="btn-ghost px-3 py-1.5 text-sm opacity-40 hover:opacity-100">{muted ? 'Sound off' : 'Sound on'}</button>
+          <button onClick={full} className="btn-ghost px-3 py-1.5 text-sm opacity-40 hover:opacity-100">{isFull ? 'Exit full screen' : 'Full screen'}</button>
         </div>
       </header>
       {body}

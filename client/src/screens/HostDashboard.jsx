@@ -62,18 +62,18 @@ export default function HostDashboard({ onOpenBuilder, onHost }) {
   };
 
   return (
-    <div className="min-h-screen px-4 py-6">
+    <div className="mx-auto min-h-screen max-w-3xl px-4 py-6 safe-top">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-x-3 gap-y-3">
         <div className="flex min-w-0 items-center gap-3">
-          <Logo size={44} />
+          <Logo size={48} glow />
           <div className="min-w-0">
-            <h1 className="truncate text-xl font-extrabold text-white">Quiz Library</h1>
-            <p className="text-xs text-white/50">Host console</p>
+            <h1 className="truncate font-display text-3xl font-bold leading-none text-white">Quiz Library</h1>
+            <p className="mt-1 text-xs font-semibold tracking-[0.2em] text-arena-gold/80">HOST CONSOLE</p>
           </div>
         </div>
         <div className="flex flex-wrap items-center gap-2">
-          <button onClick={() => setShowPinModal(true)} className="rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white/70 hover:bg-white/20 sm:text-sm">🔒 Change PIN</button>
-          <button onClick={logout} className="rounded-lg bg-white/10 px-3 py-1.5 text-xs text-white/70 hover:bg-white/20 sm:text-sm">Sign out</button>
+          <button onClick={() => setShowPinModal(true)} className="btn-ghost px-3 py-1.5 text-xs sm:text-sm">🔒 Change PIN</button>
+          <button onClick={logout} className="btn-ghost px-3 py-1.5 text-xs sm:text-sm">Sign out</button>
         </div>
       </header>
 
@@ -90,14 +90,14 @@ export default function HostDashboard({ onOpenBuilder, onHost }) {
       )}
 
       {/* Oscar Draw: raffle for the event */}
-      <motion.button whileTap={{ scale: 0.98 }} onClick={() => go('/host/raffle')}
-        className="mb-6 flex w-full items-center gap-4 rounded-2xl bg-gradient-to-r from-arena-gold/25 to-arena-gold/5 p-4 text-left ring-1 ring-arena-gold/40 hover:from-arena-gold/35">
-        <span className="text-4xl">🎟️</span>
+      <motion.button whileTap={{ scale: 0.985 }} onClick={() => go('/host/raffle')}
+        className="glass-gold group mb-6 flex w-full items-center gap-4 rounded-3xl p-4 text-left transition hover:brightness-110">
+        <span className="flex h-14 w-14 flex-none items-center justify-center rounded-2xl bg-gradient-to-b from-[#ffd75e] to-[#f29a00] text-3xl shadow-lg">🎟️</span>
         <span className="min-w-0 flex-1">
-          <span className="block font-black text-white">Oscar Draw <span className="text-arena-gold">· Raffle</span></span>
-          <span className="block text-xs text-white/55">QR check-in, random tickets and the live prize draw</span>
+          <span className="block font-display text-2xl font-bold leading-tight text-white">Oscar Draw <span className="text-gold-grad">· Raffle</span></span>
+          <span className="block text-xs text-white/60">QR check-in, random tickets and the live prize draw</span>
         </span>
-        <span className="text-xl font-black text-arena-gold">→</span>
+        <span className="text-2xl font-black text-arena-gold transition group-hover:translate-x-1">→</span>
       </motion.button>
 
       {/* create */}
@@ -106,17 +106,17 @@ export default function HostDashboard({ onOpenBuilder, onHost }) {
           value={newTitle}
           onChange={(e) => setNewTitle(e.target.value)}
           placeholder="New quiz title…"
-          className="min-w-0 flex-1 rounded-xl border-2 border-white/15 bg-white/5 px-4 py-2.5 text-white outline-none focus:border-arena-gold"
+          className="field min-w-0 flex-1 px-4 py-3"
         />
-        <motion.button whileTap={{ scale: creating ? 1 : 0.96 }} disabled={creating || !newTitle.trim()} className="rounded-xl bg-arena-gold px-5 py-2.5 font-bold text-arena-navy hover:brightness-110 disabled:opacity-50">
+        <motion.button whileTap={{ scale: creating ? 1 : 0.97 }} disabled={creating || !newTitle.trim()} className="btn-3d px-5 py-3">
           {creating ? <><span className="arena-spinner" />Creating…</> : '+ Create'}
         </motion.button>
       </form>
 
-      {quizzesLoading && <p className="text-white/50">Loading…</p>}
+      {quizzesLoading && <p className="text-white/50"><span className="arena-spinner" />Loading…</p>}
 
       {!quizzesLoading && quizzes.length === 0 && (
-        <div className="rounded-2xl border-2 border-dashed border-white/15 p-10 text-center text-white/50">
+        <div className="rounded-3xl border-2 border-dashed border-white/15 p-10 text-center text-white/50">
           No quizzes yet. Create your first one above.
         </div>
       )}
@@ -124,22 +124,23 @@ export default function HostDashboard({ onOpenBuilder, onHost }) {
       <div className="space-y-3">
         {quizzes.map((q, i) => (
           <motion.div key={q.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}
-            className="flex flex-wrap items-center gap-2 rounded-2xl bg-white/5 p-4 sm:gap-3">
+            className="glass flex flex-wrap items-center gap-2 rounded-2xl p-4 sm:gap-3">
+            <span className="hidden h-12 w-12 flex-none items-center justify-center rounded-xl bg-gradient-to-b from-arena-blue to-[#1553b8] text-2xl shadow-lg sm:flex">🎮</span>
             <div className="min-w-0 basis-full sm:flex-1 sm:basis-40">
-              <div className="break-words font-bold leading-snug text-white">{q.title}</div>
+              <div className="break-words font-extrabold leading-snug text-white">{q.title}</div>
               <div className="text-xs text-white/50">{q.questionCount} question{q.questionCount === 1 ? '' : 's'}</div>
             </div>
             <button onClick={() => onOpenBuilder(q.id)} disabled={hostingQuizId !== null}
-              className="rounded-lg bg-white/10 px-3 py-1.5 text-sm text-white/80 hover:bg-white/20 disabled:opacity-40">
+              className="btn-ghost px-3.5 py-2 text-sm">
               Edit
             </button>
             <motion.button whileTap={{ scale: hostingQuizId === q.id ? 1 : 0.96 }} disabled={hostingQuizId !== null}
               onClick={() => onHost(q.id)}
-              className={`rounded-lg px-3 py-1.5 text-sm font-bold text-arena-navy ${hostingQuizId === q.id ? 'bg-arena-gold' : 'bg-arena-gold hover:brightness-110'} disabled:opacity-60`}>
+              className="btn-3d px-4 py-2 text-sm">
               {hostingQuizId === q.id ? <><span className="arena-spinner" />Hosting…</> : 'Host ▶'}
             </motion.button>
             <button onClick={() => askRemove(q.id)} disabled={deletingId !== null || hostingQuizId !== null}
-              className={`rounded-lg px-2.5 py-1.5 text-sm font-bold disabled:opacity-40 ${confirmId === q.id ? 'bg-arena-red text-white' : 'bg-arena-red/20 text-arena-red hover:bg-arena-red/40'}`}
+              className={`rounded-xl px-2.5 py-2 text-sm font-bold disabled:opacity-40 ${confirmId === q.id ? 'bg-arena-red text-white' : 'bg-arena-red/20 text-arena-red hover:bg-arena-red/40'}`}
               title="Delete quiz" aria-label={confirmId === q.id ? 'Confirm delete quiz' : 'Delete quiz'}>
               {deletingId === q.id ? <span className="arena-spinner" /> : confirmId === q.id ? 'Delete?' : '✕'}
             </button>
@@ -154,31 +155,32 @@ export default function HostDashboard({ onOpenBuilder, onHost }) {
             initial={{ scale: 0.9, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
             onClick={(e) => e.stopPropagation()}
             onSubmit={savePin}
-            className="w-full max-w-sm rounded-2xl border border-white/10 bg-arena-navy p-6 shadow-2xl"
+            className="glass w-full max-w-sm rounded-3xl bg-arena-navy p-6 shadow-2xl"
+            style={{ background: 'linear-gradient(180deg, #14306b, #0B1B3B)' }}
           >
-            <h2 className="mb-4 text-xl font-extrabold text-white">Change Admin PIN</h2>
+            <h2 className="mb-2 font-display text-3xl font-bold text-white">Change Admin PIN</h2>
             <p className="mb-4 text-sm text-white/60">Enter your current PIN and choose a new one (4–8 digits). This protects the host console from the default.</p>
 
-            <label className="mb-1 block text-sm font-medium text-white/60">CURRENT PIN</label>
+            <label className="mb-1 block text-xs font-bold tracking-[0.2em] text-white/55">CURRENT PIN</label>
             <input value={currentPin} onChange={(e) => setCurrentPin(e.target.value.replace(/\D/g, '').slice(0, 8))} type="password" inputMode="numeric" placeholder="••••••"
-              className="mb-3 w-full rounded-xl border-2 border-white/15 bg-white/5 px-4 py-2.5 text-center font-mono text-2xl tracking-widest text-white outline-none focus:border-arena-gold" />
+              className="field mb-3 px-4 py-2.5 text-center font-mono text-2xl tracking-widest" />
 
-            <label className="mb-1 block text-sm font-medium text-white/60">NEW PIN</label>
+            <label className="mb-1 block text-xs font-bold tracking-[0.2em] text-white/55">NEW PIN</label>
             <input value={newPin} onChange={(e) => setNewPin(e.target.value.replace(/\D/g, '').slice(0, 8))} type="password" inputMode="numeric" placeholder="••••••"
-              className="mb-3 w-full rounded-xl border-2 border-white/15 bg-white/5 px-4 py-2.5 text-center font-mono text-2xl tracking-widest text-white outline-none focus:border-arena-gold" />
+              className="field mb-3 px-4 py-2.5 text-center font-mono text-2xl tracking-widest" />
 
-            <label className="mb-1 block text-sm font-medium text-white/60">CONFIRM NEW PIN</label>
+            <label className="mb-1 block text-xs font-bold tracking-[0.2em] text-white/55">CONFIRM NEW PIN</label>
             <input value={confirmPin} onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 8))} type="password" inputMode="numeric" placeholder="••••••"
-              className="mb-4 w-full rounded-xl border-2 border-white/15 bg-white/5 px-4 py-2.5 text-center font-mono text-2xl tracking-widest text-white outline-none focus:border-arena-gold" />
+              className="field mb-4 px-4 py-2.5 text-center font-mono text-2xl tracking-widest" />
 
             {pinErr && <p className="mb-3 text-sm font-medium text-arena-red">{pinErr}</p>}
 
             <div className="flex gap-2">
-              <button type="button" onClick={() => setShowPinModal(false)} className="flex-1 rounded-xl bg-white/10 py-2.5 font-bold text-white/70 hover:bg-white/20">
+              <button type="button" onClick={() => setShowPinModal(false)} className="btn-ghost flex-1 py-3">
                 Cancel
               </button>
               <motion.button whileTap={{ scale: 0.97 }} type="submit" disabled={pinBusy}
-                className="flex-1 rounded-xl bg-arena-gold py-2.5 font-extrabold text-arena-navy hover:brightness-110 disabled:opacity-60">
+                className="btn-3d flex-1 py-3">
                 {pinBusy ? 'Saving…' : 'Save'}
               </motion.button>
             </div>

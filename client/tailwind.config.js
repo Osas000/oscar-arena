@@ -19,6 +19,7 @@ export default {
       fontFamily: {
         mono: ['"JetBrains Mono"', 'monospace'],
         sans: ['Inter', 'system-ui', 'sans-serif'],
+        display: ['Rajdhani', 'Inter', 'system-ui', 'sans-serif'],
       },
       keyframes: {
         'spin-slow': { from: { transform: 'rotate(0deg)' }, to: { transform: 'rotate(360deg)' } },

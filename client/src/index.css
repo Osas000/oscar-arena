@@ -176,3 +176,134 @@ button, [role="button"], input, a {
 @keyframes arena-spin {
   to { transform: rotate(360deg); }
 }
+
+/* =====================================================================
+   OSCAR ARENA design layer (v2 polish): display font, glass cards,
+   3D game buttons, aurora backdrop, HUD pills. Appended last so it wins.
+   ===================================================================== */
+.font-display { font-family: 'Rajdhani', 'Inter', system-ui, sans-serif; letter-spacing: 0.02em; }
+
+/* Backdrop: slow aurora orbs + a faint grid that fades toward the edges */
+.arena-ambience {
+  background:
+    radial-gradient(60vmax 40vmax at 12% -8%, rgba(30, 107, 229, 0.34), transparent 62%),
+    radial-gradient(50vmax 36vmax at 100% 105%, rgba(255, 184, 28, 0.16), transparent 64%),
+    radial-gradient(46vmax 34vmax at 85% 8%, rgba(142, 68, 173, 0.24), transparent 62%) !important;
+}
+.arena-ambience::before {
+  content: ''; position: absolute; inset: -20%;
+  background:
+    radial-gradient(40vmax 30vmax at 30% 70%, rgba(30, 107, 229, 0.18), transparent 60%),
+    radial-gradient(34vmax 26vmax at 75% 35%, rgba(255, 184, 28, 0.09), transparent 60%);
+  animation: aurora-drift 22s ease-in-out infinite alternate;
+}
+.arena-ambience::after {
+  content: ''; position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 46px 46px;
+  -webkit-mask-image: radial-gradient(ellipse at 50% 38%, #000 0%, transparent 72%);
+  mask-image: radial-gradient(ellipse at 50% 38%, #000 0%, transparent 72%);
+}
+@keyframes aurora-drift {
+  from { transform: translate3d(-3%, -2%, 0) scale(1); }
+  to   { transform: translate3d(4%, 3%, 0) scale(1.12); }
+}
+
+/* Frosted card */
+.glass {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.10), rgba(255, 255, 255, 0.04));
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: 0 18px 50px rgba(2, 8, 24, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+}
+.glass-gold {
+  background: linear-gradient(180deg, rgba(255, 184, 28, 0.20), rgba(255, 184, 28, 0.06));
+  border: 1px solid rgba(255, 184, 28, 0.45);
+  box-shadow: 0 18px 50px rgba(2, 8, 24, 0.5), 0 0 40px rgba(255, 184, 28, 0.12), inset 0 1px 0 rgba(255, 233, 160, 0.35);
+}
+
+/* Chunky "arcade" button. Gold by default, add .btn-blue / .btn-red / .btn-green for others. */
+.btn-3d {
+  --b1: #ffd75e; --b2: #ffb81c; --b3: #f29a00; --edge: #b06c00; --glow: rgba(255, 184, 28, 0.38); --ink: #0b1b3b;
+  position: relative; overflow: hidden; color: var(--ink); font-weight: 900; letter-spacing: 0.02em;
+  background: linear-gradient(180deg, var(--b1) 0%, var(--b2) 55%, var(--b3) 100%);
+  border-radius: 1rem;
+  box-shadow: 0 6px 0 var(--edge), 0 16px 30px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+  transition: transform 0.12s ease, box-shadow 0.12s ease, filter 0.15s ease;
+}
+.btn-3d::after {
+  content: ''; position: absolute; top: 0; bottom: 0; width: 40%; left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: skewX(-18deg); animation: btn-shine 4.2s ease-in-out infinite;
+}
+@keyframes btn-shine { 0%, 62% { left: -60%; } 100% { left: 130%; } }
+.btn-3d:hover:not(:disabled) { filter: brightness(1.07); }
+.btn-3d:active:not(:disabled) { transform: translateY(4px); box-shadow: 0 2px 0 var(--edge), 0 8px 18px var(--glow), inset 0 1px 0 rgba(255, 255, 255, 0.5); }
+.btn-3d:disabled { filter: grayscale(0.55) brightness(0.8); opacity: 0.6; cursor: not-allowed; }
+.btn-3d:disabled::after { display: none; }
+.btn-blue  { --b1: #5aa2ff; --b2: #1e6be5; --b3: #1553b8; --edge: #0c3376; --glow: rgba(30, 107, 229, 0.4); --ink: #fff; }
+.btn-red   { --b1: #ff7b77; --b2: #e53935; --b3: #b71c1c; --edge: #6e0f0f; --glow: rgba(229, 57, 53, 0.4); --ink: #fff; }
+.btn-green { --b1: #7bd47f; --b2: #43a047; --b3: #2e7d32; --edge: #1b4d1e; --glow: rgba(67, 160, 71, 0.4); --ink: #fff; }
+.btn-ghost {
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.16); color: #fff; font-weight: 700; border-radius: 0.9rem;
+  transition: background 0.15s ease, transform 0.12s ease, border-color 0.15s ease;
+}
+.btn-ghost:hover:not(:disabled) { background: rgba(255, 255, 255, 0.15); border-color: rgba(255, 255, 255, 0.28); }
+.btn-ghost:active:not(:disabled) { transform: scale(0.97); }
+.btn-ghost:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Headline gradient + glow */
+.text-gold-grad {
+  background: linear-gradient(180deg, #fff3c4 0%, #ffd25a 40%, #ffb81c 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 4px 18px rgba(255, 184, 28, 0.35));
+}
+.glow-ring { box-shadow: 0 0 0 1px rgba(255, 184, 28, 0.5), 0 0 40px rgba(255, 184, 28, 0.28), 0 0 90px rgba(255, 184, 28, 0.12); }
+
+/* Small HUD pill (score, PIN, counters) */
+.hud-pill {
+  display: inline-flex; align-items: center; gap: 0.5rem; padding: 0.35rem 0.85rem; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.14); backdrop-filter: blur(8px);
+}
+
+/* Inputs */
+.field {
+  width: 100%; border-radius: 1rem; border: 2px solid rgba(255, 255, 255, 0.14); background: rgba(5, 13, 34, 0.55);
+  color: #fff; outline: none; transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.field::placeholder { color: rgba(255, 255, 255, 0.3); }
+.field:focus { border-color: #ffb81c; box-shadow: 0 0 0 4px rgba(255, 184, 28, 0.18); }
+
+/* Avatar badge */
+.avatar-badge {
+  display: inline-flex; align-items: center; justify-content: center; border-radius: 50%; flex: none;
+  box-shadow: inset 0 -4px 8px rgba(0, 0, 0, 0.25), inset 0 3px 6px rgba(255, 255, 255, 0.35), 0 4px 14px rgba(0, 0, 0, 0.35);
+  border: 2px solid rgba(255, 255, 255, 0.55);
+}
+
+/* Soft float / pulse helpers */
+.float-y { animation: float-y 3.2s ease-in-out infinite; }
+@keyframes float-y { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+.radar { position: relative; }
+.radar::before, .radar::after {
+  content: ''; position: absolute; inset: 0; border-radius: 50%; border: 2px solid rgba(255, 184, 28, 0.55);
+  animation: radar-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+.radar::after { animation-delay: 1.2s; }
+@keyframes radar-ping { 0% { transform: scale(0.7); opacity: 0.9; } 100% { transform: scale(2.1); opacity: 0; } }
+
+/* Shimmering podium / winner surfaces */
+.shimmer { position: relative; overflow: hidden; }
+.shimmer::after {
+  content: ''; position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 30%, rgba(255, 255, 255, 0.35) 48%, transparent 66%);
+  transform: translateX(-120%); animation: shimmer-run 3.2s ease-in-out infinite;
+}
+@keyframes shimmer-run { 0%, 55% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn-3d::after, .arena-ambience::before, .float-y, .radar::before, .radar::after, .shimmer::after { animation: none !important; }
+}

@@ -137,16 +137,22 @@ export const usePlayer = create((set, get) => ({
       confettiBurst(document.body);
     });
     socket.on('done', (d) => {
+      // The game already finished naturally and this phone is showing its result: the host closing the
+      // room afterwards must not turn that into "Session Ended" (it would also wipe the final rank).
+      const cur = get();
+      if (cur.phase === 'done' && cur.done && !cur.done.reason && !cur.done.ended && (d.reason || d.ended)) return;
       // A host-ended session is NOT a celebration: no podium fanfare/confetti,
       // and the screen renders a professional 'session ended / try again'
       // page (no champion rank) because the game never concluded.
       set({ done: d, phase: 'done' });
+      clearResume(); // the game is over: a refresh must land on the join form, not on this screen again
       if (!d.ended && !d.reason) {
         playPodium();
         confettiBurst(document.body, { count: 220 });
       }
     });
     socket.on('kicked', () => {
+      clearResume();
       set({ kicked: true, phase: 'done', error: 'You were removed from the game' });
     });
     return socket;
@@ -206,7 +212,7 @@ export const usePlayer = create((set, get) => ({
     const s = get().socket;
     if (s) s.disconnect();
     set({
-      socket: null, connected: false, error: null, reconnecting: false, phase: 'left', pin: '', nickname: '',
+      socket: null, connected: false, error: null, reconnecting: false, phase: 'join', pin: '', nickname: '',
       playerId: null, resumeToken: null, question: null, myChoice: null, myResult: null,
       total: 0, correctCount: 0, playerCount: 0, answeredCount: 0, scoreboardTop: [], countdownDeadline: null, countdownDuration: 5,
       podium: null, done: null, kicked: false, sessionId: null,

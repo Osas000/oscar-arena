@@ -58,9 +58,14 @@ export default function DrawGuest() {
   useEffect(() => {
     if (!raffleId) return undefined;
     let cancelled = false;
-    // A ticket remembered from an EARLIER raffle must never show on a new one.
+    // A ticket remembered from an EARLIER raffle must never show on, or sign this phone into, a new one.
+    // (This was the bug: the phone auto-registered on every new raffle with its old name.)
     const before = ticketMemory.load();
-    if (before && before.raffleId && before.raffleId !== raffleId) { setEntry(null); setRemoved(false); celebrated.current = false; }
+    const sameRaffle = !!(before && before.raffleId && before.raffleId === raffleId);
+    if (before && before.raffleId !== raffleId) {
+      setEntry(null); setRemoved(false); setBlocked(null); celebrated.current = false;
+      ticketMemory.save({ token });
+    }
     (async () => {
       try {
         const r = await drawApi.lookup(token);
@@ -72,8 +77,9 @@ export default function DrawGuest() {
           return;
         }
         if (r.removed) { setRemoved(true); setEntry(null); return; }
+        // Only when the server lost THIS SAME raffle (restart) do we ask for the same ticket back. Never for a new raffle.
         const mem = ticketMemory.load();
-        if (mem && mem.ticket && mem.at && Date.now() - mem.at < TWELVE_HOURS) {
+        if (sameRaffle && mem && mem.ticket && mem.at && Date.now() - mem.at < TWELVE_HOURS) {
           try {
             const c = await drawApi.claim(mem.name, mem.ticket, token);
             if (cancelled) return;
@@ -125,7 +131,7 @@ export default function DrawGuest() {
   } else if (!state) {
     body = (
       <Centered>
-        <div className="mb-3 text-5xl">🎟️</div>
+        <div className="float-y mb-3 text-6xl drop-shadow-[0_0_24px_rgba(255,184,28,0.5)]">🎟️</div>
         <h2 className="text-2xl font-black text-white">The draw has not started yet</h2>
         <p className="mt-2 max-w-xs text-sm text-white/60">Keep this page open. It updates by itself as soon as the host opens registration.</p>
       </Centered>
@@ -134,10 +140,10 @@ export default function DrawGuest() {
     const w = [...myWins].sort((a, b) => a.position - b.position)[0];
     body = (
       <motion.div initial={{ scale: 0.8, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 170, damping: 14 }}
-        className="mx-auto w-full max-w-sm rounded-3xl bg-gradient-to-b from-arena-gold to-[#ff9d00] p-1 shadow-2xl shadow-arena-gold/40">
+        className="glow-ring mx-auto w-full max-w-sm rounded-3xl bg-gradient-to-b from-arena-gold to-[#ff9d00] p-1">
         <div className="rounded-[22px] bg-arena-navy px-6 py-9 text-center">
           <div className="text-6xl">🏆</div>
-          <h2 className="mt-3 text-4xl font-black tracking-tight text-arena-gold">YOU WON!</h2>
+          <h2 className="font-display text-gold-grad mt-3 text-6xl font-bold tracking-wide">YOU WON!</h2>
           <p className="mt-2 text-xl font-bold text-white">{prizeLabel(w.position)}</p>
           <div className="my-5 font-hud text-7xl font-black text-white">#{padTicket(entry.ticket)}</div>
           <p className="text-base font-semibold text-white/90">Congratulations, {entry.name}!</p>
@@ -149,9 +155,9 @@ export default function DrawGuest() {
     body = (
       <div className="mx-auto w-full max-w-sm">
         <motion.div initial={{ scale: 0.9, opacity: 0, y: 20 }} animate={{ scale: 1, opacity: 1, y: 0 }} transition={{ type: 'spring', stiffness: 180, damping: 16 }}
-          className="rounded-3xl bg-gradient-to-b from-arena-gold/90 to-arena-gold/30 p-[2px] shadow-2xl shadow-arena-gold/20">
-          <div className="rounded-[22px] bg-arena-navy px-6 py-8 text-center">
-            <p className="text-xs font-bold uppercase tracking-[0.3em] text-arena-gold">Your ticket</p>
+          className="glow-ring rounded-3xl bg-gradient-to-b from-arena-gold/90 to-arena-gold/20 p-[2px]">
+          <div className="shimmer rounded-[22px] bg-gradient-to-b from-[#12285a] to-arena-navy px-6 py-8 text-center">
+            <p className="font-display text-sm font-bold uppercase tracking-[0.4em] text-arena-gold">Your ticket</p>
             <div className="my-2 font-hud text-[6.5rem] font-black leading-none text-white drop-shadow-[0_0_24px_rgba(255,184,28,0.45)]">
               {padTicket(entry.ticket)}
             </div>
@@ -165,7 +171,7 @@ export default function DrawGuest() {
         <AnimatePresence>
           {spinInfo && (
             <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}
-              className="mt-4 rounded-2xl bg-arena-gold px-4 py-3 text-center font-black text-arena-navy">
+              className="btn-3d mt-5 px-4 py-3 text-center">
               <span className="arena-spinner" />Drawing {spinInfo.label}… watch the big screen!
             </motion.div>
           )}
@@ -205,14 +211,14 @@ export default function DrawGuest() {
   } else {
     body = (
       <form onSubmit={join} className="mx-auto w-full max-w-sm" autoComplete="off">
-        <div className="rounded-3xl bg-white/[0.06] p-6 ring-1 ring-white/10 backdrop-blur">
-          <h2 className="text-center text-2xl font-black text-white">Get your ticket</h2>
+        <div className="glass rounded-3xl p-6">
+          <h2 className="font-display text-center text-3xl font-bold uppercase tracking-wide text-white">Get your ticket</h2>
           <p className="mt-1 text-center text-sm text-white/55">Type your name and tap Join. You get a random ticket number.</p>
 
           <label htmlFor="draw-name" className="mt-6 mb-1.5 block text-xs font-bold uppercase tracking-wider text-white/55">Your name</label>
           <input id="draw-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={30}
             autoCapitalize="words" autoComplete="off" autoCorrect="off" spellCheck={false} name="oscar-draw-guest" data-lpignore="true" enterKeyHint="go" placeholder="e.g. Grace Okoro"
-            className="w-full rounded-2xl border-2 border-white/15 bg-white/5 px-4 py-3.5 text-lg font-semibold text-white outline-none placeholder:text-white/30 focus:border-arena-gold" />
+            className="field px-4 py-3.5 text-lg font-semibold" />
           {/* honeypot: real people never see or fill this */}
           <input value={hp} onChange={(e) => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true"
             style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} name="website" />
@@ -220,7 +226,7 @@ export default function DrawGuest() {
           {err && <p role="alert" className="mt-3 rounded-xl bg-arena-red/15 px-3 py-2 text-sm font-semibold text-arena-red ring-1 ring-arena-red/30">{err}</p>}
 
           <motion.button whileTap={{ scale: busy ? 1 : 0.97 }} disabled={busy || name.trim().length < 2}
-            className="mt-5 w-full rounded-2xl bg-arena-gold py-4 text-xl font-black text-arena-navy shadow-xl shadow-arena-gold/25 hover:brightness-110 disabled:opacity-50">
+            className="btn-3d font-display mt-6 w-full py-4 text-2xl uppercase">
             {busy ? <><span className="arena-spinner" />Joining…</> : 'JOIN THE DRAW 🎟️'}
           </motion.button>
           <p className="mt-3 text-center text-[11px] text-white/35">Only your name is kept, for this draw.</p>
@@ -233,15 +239,15 @@ export default function DrawGuest() {
     <div className="flex min-h-screen flex-col px-4 pb-6 pt-6 safe-top">
       <header className="mb-6 flex flex-col items-center text-center">
         <Logo size={64} />
-        <h1 className="mt-3 text-3xl font-black tracking-tight text-white">OSCAR <span className="text-arena-gold">DRAW</span></h1>
+        <h1 className="font-display mt-3 text-4xl font-bold uppercase tracking-[0.12em] text-white">OSCAR <span className="text-gold-grad">DRAW</span></h1>
         {state && <p className="mt-1 max-w-xs text-sm font-semibold text-white/65">{state.title}</p>}
       </header>
 
       <main className="flex flex-1 flex-col justify-center">{body}</main>
 
       {winners.length > 0 && !myWins.length && (
-        <section className="mx-auto mt-8 w-full max-w-sm rounded-2xl bg-white/5 p-4 ring-1 ring-white/10">
-          <h3 className="mb-2 text-xs font-bold uppercase tracking-wider text-arena-gold">Winners so far</h3>
+        <section className="glass mx-auto mt-8 w-full max-w-sm rounded-2xl p-4">
+          <h3 className="font-display mb-2 text-sm font-bold uppercase tracking-[0.25em] text-arena-gold">Winners so far</h3>
           <ul className="space-y-1.5">
             {winners.map((w) => (
               <li key={w.position} className="flex items-center justify-between gap-3 text-sm">

@@ -53,36 +53,45 @@ export default function Countdown({ deadline, serverOffset = 0, duration = 5 }) 
 
   return (
     <div className="flex flex-1 flex-col items-center justify-center">
-      <p className="mb-4 text-xl font-bold uppercase tracking-[0.3em] text-arena-gold">
+      <p className="mb-6 rounded-full border border-arena-gold/40 bg-arena-gold/10 px-5 py-1.5 font-display text-lg font-bold uppercase tracking-[0.35em] text-arena-gold sm:text-2xl">
         Get Ready
       </p>
-      <AnimatePresence mode="wait">
-        {display === null ? (
-          <motion.div
-            key="ready"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: [0.35, 1, 0.35] }}
-            transition={{ repeat: Infinity, duration: 1.4, ease: 'easeInOut' }}
-            className="text-6xl font-black text-white/25 sm:text-7xl"
-          >
-            ★
-          </motion.div>
-        ) : (
-          <motion.div
-            key={display}
-            initial={{ scale: 2.4, opacity: 0 }}
-            animate={{ scale: 1, opacity: 1 }}
-            exit={{ scale: 0.4, opacity: 0 }}
-            transition={{ type: 'spring', stiffness: 260, damping: 18 }}
-            className={`font-black drop-shadow-[0_0_30px_rgba(255,184,28,0.6)] ${
-              display === 'GO!' ? 'text-arena-green text-8xl' : 'text-arena-gold text-9xl'
-            }`}
-          >
-            {display}
-          </motion.div>
-        )}
-      </AnimatePresence>
-      <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-4 text-white/70">
+      <div className="relative flex h-64 w-64 items-center justify-center sm:h-80 sm:w-80">
+        <span className="absolute inset-0 rounded-full border-4 border-arena-gold/25" />
+        <motion.span
+          className="absolute inset-0 rounded-full border-4 border-transparent border-t-arena-gold"
+          animate={{ rotate: 360 }}
+          transition={{ repeat: Infinity, duration: 1.2, ease: 'linear' }}
+        />
+        <span className="absolute inset-6 rounded-full bg-gradient-to-b from-white/10 to-white/0 ring-1 ring-white/10" />
+        <AnimatePresence mode="wait">
+          {display === null ? (
+            <motion.div
+              key="ready"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: [0.35, 1, 0.35] }}
+              transition={{ repeat: Infinity, duration: 1.4, ease: 'easeInOut' }}
+              className="text-6xl font-black text-white/25 sm:text-7xl"
+            >
+              ★
+            </motion.div>
+          ) : (
+            <motion.div
+              key={display}
+              initial={{ scale: 2.2, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.4, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+              className={`font-display font-bold leading-none drop-shadow-[0_0_30px_rgba(255,184,28,0.6)] ${
+                display === 'GO!' ? 'text-arena-green text-8xl sm:text-9xl' : 'text-gold-grad text-[9rem] sm:text-[11rem]'
+              }`}
+            >
+              {display}
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
+      <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }} className="mt-8 text-center text-white/70 sm:text-lg">
         {display === 'GO!' ? 'Here we go!' : 'The first question is about to appear…'}
       </motion.p>
     </div>

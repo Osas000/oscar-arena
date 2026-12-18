@@ -62,7 +62,9 @@ export default function App() {
     const idOf = (v) => { try { return JSON.parse(v)?.sessionId || ''; } catch { return ''; } };
     const follow = (e) => {
       const next = idOf(e.newValue);
-      if (e.key === HOST_RESUME_KEY && next && next !== idOf(e.oldValue)) window.location.reload();
+      const prev = idOf(e.oldValue);
+      // a new game started on the laptop, OR the laptop ended its game: either way the TV starts fresh
+      if (e.key === HOST_RESUME_KEY && next !== prev && (next || prev)) window.location.reload();
     };
     window.addEventListener('storage', follow);
     return () => window.removeEventListener('storage', follow);
@@ -78,20 +80,6 @@ export default function App() {
       const resuming = player.resumeToken && !player.playerId && (player.sessionId || player.pin);
       if (player.playerId || resuming) {
         return <PlayerGame onLeave={() => { player.reset(); go('/'); }} onHome={() => { player.reset(); go('/'); }} />;
-      }
-      if (player.phase === 'left') {
-        // Leaving the arena: reset() flips to 'left' — show a clean goodbye
-        // instead of flashing the PIN form for the frame before the router
-        // lands on the homepage.
-        return (
-          <div className="flex min-h-screen flex-col items-center justify-center text-center px-6">
-            <div className="mb-4 text-5xl">👋</div>
-            <h2 className="text-2xl font-bold text-white">See you at the next game!</h2>
-            <button onClick={() => { player.reset(); go('/'); }} className="mt-8 rounded-xl bg-arena-gold px-8 py-3 font-bold text-arena-navy hover:brightness-110">
-              Back to Home
-            </button>
-          </div>
-        );
       }
       return <PlayerJoin onBack={() => go('/')} />;
     }

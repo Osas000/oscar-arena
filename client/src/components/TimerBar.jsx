@@ -29,17 +29,16 @@ export default function TimerBar({ deadline, totalMs, serverOffset = 0, onExpire
 
   return (
     <div className="w-full max-w-2xl">
-      <div className="mb-1 flex items-center justify-between text-sm font-semibold">
-        <span className={danger ? 'text-arena-red' : 'text-arena-gold'}>
-          {secs > 0 ? `${secs}s` : 'Time!'}
-        </span>
-        <span className="text-white/50">{Math.round(frac * 100)}%</span>
-      </div>
-      <div className="h-3 w-full overflow-hidden rounded-full bg-white/10">
-        <div
-          className={`h-full rounded-full transition-all duration-100 ease-linear ${danger ? 'bg-arena-red' : 'bg-arena-gold'}`}
-          style={{ width: `${frac * 100}%` }}
-        />
+      <div className="flex items-center gap-3">
+        <div className={`flex h-12 w-12 flex-none items-center justify-center rounded-full border-2 font-display text-2xl font-bold leading-none shadow-lg ${danger ? 'border-arena-red bg-arena-red/25 text-white animate-pulse' : 'border-arena-gold/70 bg-arena-gold/15 text-arena-gold'}`}>
+          {secs > 0 ? secs : '0'}
+        </div>
+        <div className="h-4 flex-1 overflow-hidden rounded-full bg-black/30 p-[3px] ring-1 ring-white/15">
+          <div
+            className={`h-full rounded-full transition-all duration-100 ease-linear ${danger ? 'bg-gradient-to-r from-red-500 to-orange-400' : 'bg-gradient-to-r from-arena-gold to-yellow-200'}`}
+            style={{ width: `${frac * 100}%`, boxShadow: danger ? '0 0 14px rgba(229,57,53,0.8)' : '0 0 14px rgba(255,184,28,0.65)' }}
+          />
+        </div>
       </div>
     </div>
   );

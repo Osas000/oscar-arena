@@ -13,6 +13,7 @@ import QrCode from '../components/QrCode.jsx';
 import { qrSvg, SITE_URL } from '../lib/draw.js';
 import { openProjector, listenForRemote } from '../lib/projector.js';
 import TvRemote from '../components/TvRemote.jsx';
+import Avatar from '../components/Avatar.jsx';
 
 // Where the QR code sends phones: the play screen, where they type the game PIN and their name.
 const PLAY_URL = `${SITE_URL}/#/player`;
@@ -38,9 +39,15 @@ async function printJoinCard(url, pin, title) {
   } catch { w.close(); }
 }
 
-const TILE_COLORS = ['#E53935', '#1E6BE5', '#43A047', '#FBC02D', '#8E44AD', '#E67E22'];
-// Avatar glyphs used for the animated "players have joined" lobby tiles.
-const AVATARS = ['🦊', '🚀', '🦉', '🐉', '🐯', '🦄', '🦅', '⭐', '⚡', '🐳', '🦈', '🦩', '🐺', '🦖'];
+// Same keys as the players see on their phones: colour + shape + 3D edge.
+const TILES = [
+  { c1: '#ff6b66', c2: '#d32f2f', edge: '#7a1212', label: '◆' },
+  { c1: '#4d9bff', c2: '#1565d8', edge: '#0b3a85', label: '▲' },
+  { c1: '#5fcf66', c2: '#2e8b34', edge: '#17531b', label: '■' },
+  { c1: '#ffd34d', c2: '#f0a100', edge: '#9a6500', label: '●' },
+  { c1: '#b36bff', c2: '#7b2fb0', edge: '#45146b', label: '⬠' },
+  { c1: '#ffa04d', c2: '#e0630a', edge: '#8a3a00', label: '⬢' },
+];
 
 // tv = the audience window on the projector: same game, no host controls.
 export default function HostLive({ onExit, tv = false }) {
@@ -107,26 +114,22 @@ export default function HostLive({ onExit, tv = false }) {
   }, []);
 
 
-  // Deterministic avatar per player id so the lobby tiles feel alive (Kahoot-style).
-  const avatarFor = (id) => AVATARS[Math.floor(hashStr(id) % AVATARS.length)];
   const canStart = playerCount > 0;
 
-  // Lobby footer shows join code. Show players as chips.
   return (
-    <div className={`${tv && !isFull ? 'pt-7 ' : ''}relative flex min-h-screen flex-col overflow-hidden bg-gradient-to-br from-arena-navy-deep via-arena-navy to-arena-navy ${tv && idle ? 'cursor-none' : ''}`}>
+    <div className={`${tv && !isFull ? 'pt-8 ' : ''}relative flex min-h-screen flex-col overflow-hidden ${tv && idle ? 'cursor-none' : ''}`}>
       {tv && !isFull && <div className="fixed inset-x-0 top-0 z-50 bg-arena-gold py-1 text-center text-sm font-black text-arena-navy">Click once anywhere to fill the whole screen</div>}
-      <div className="pointer-events-none absolute inset-0 opacity-[0.06]" style={{ backgroundImage: 'radial-gradient(circle at 20% 30%, #FFB81C 0, transparent 40%), radial-gradient(circle at 80% 70%, #1E6BE5 0, transparent 40%)' }} />
 
-      <header className="relative z-10 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 px-4 py-3 sm:px-6 sm:py-4">
+      <header className="glass relative z-10 mx-3 mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-2xl px-4 py-2.5 sm:mx-6 sm:mt-4">
         <div className="flex min-w-0 items-center gap-3">
-          <Logo size={40} />
-          <span className="truncate text-base font-extrabold text-white sm:text-lg">{live?.quizTitle || 'OSCAR ARENA'}</span>
+          <Logo size={42} />
+          <span className="truncate font-display text-xl font-bold text-white sm:text-2xl">{live?.quizTitle || 'OSCAR ARENA'}</span>
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
-          {live && <span className="rounded-full bg-white/10 px-3 py-1 font-mono text-xs font-bold text-white/80 sm:text-sm">PIN {live.pin}</span>}
-          {!tv && <button onClick={project} className="rounded-lg bg-arena-gold px-2.5 py-1.5 text-xs font-black text-arena-navy hover:brightness-110 sm:px-3 sm:text-sm">📺 {tvOpen ? 'TV is on' : 'Project to TV'}</button>}
+          {live && <span className="hud-pill font-mono text-xs font-bold text-white/85 sm:text-sm">PIN <span className="text-arena-gold">{live.pin}</span></span>}
+          {!tv && <button onClick={project} className="btn-3d px-3 py-1.5 text-xs sm:text-sm">📺 {tvOpen ? 'TV is on' : 'Project to TV'}</button>}
           {!tv && <button onClick={onExit} disabled={pending === 'end'}
-            className={`rounded-lg px-2.5 py-1.5 text-xs sm:px-3 sm:text-sm ${pending === 'end' ? 'bg-white/10 text-white/50' : 'bg-white/10 text-white/70 hover:bg-arena-red/40 hover:text-white'}`}>
+            className="btn-ghost px-3 py-1.5 text-xs hover:!bg-arena-red/40 sm:text-sm">
             {pending === 'end' ? <><span className="arena-spinner" />Ending…</> : 'End session'}
           </button>}
         </div>
@@ -137,29 +140,33 @@ export default function HostLive({ onExit, tv = false }) {
         {phase === 'lobby' && live && (
           <motion.div key="lobby" className="relative z-10 flex flex-1 flex-col items-center justify-center px-4 py-6 text-center sm:px-6"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-            <div className="mb-2 text-xs font-semibold tracking-[0.3em] text-arena-gold sm:text-sm">JOIN AT</div>
-            <div className="mb-4 w-full break-all px-2 font-mono text-lg font-black text-white sm:text-2xl lg:text-4xl">{window.location.host || 'this screen'}</div>
-            <div className="mb-6 w-full max-w-md rounded-3xl bg-white/5 px-4 py-4 ring-4 ring-arena-gold/40 shadow-2xl sm:px-10 sm:py-6">
-              <div className="mb-1 text-xs font-semibold text-white/50 sm:text-sm">GAME PIN</div>
-              <div className="font-mono text-5xl font-black tracking-[0.1em] text-arena-gold sm:text-7xl lg:text-8xl">{live.pin}</div>
-            </div>
-            <div className="mb-6 flex flex-col items-center gap-3 sm:flex-row sm:gap-8">
-              <QrCode text={PLAY_URL} label="QR code to join the quiz" className="aspect-square w-44 sm:w-56 lg:w-64" />
-              <div className="text-center sm:text-left">
-                <div className="text-xs font-semibold tracking-[0.3em] text-arena-gold sm:text-sm">SCAN TO PLAY</div>
-                <div className="mt-1 break-all font-mono text-sm font-bold text-white sm:text-lg">{PLAY_URL.replace(/^https?:\/\//, '')}</div>
-                <p className="mt-1 text-xs text-white/50 sm:text-sm">then type the game PIN and your name</p>
-                {!tv && <button onClick={() => printJoinCard(PLAY_URL, live.pin, live.quizTitle || 'Live Quiz')}
-                  className="mt-3 rounded-xl bg-white/10 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/20 hover:bg-white/20">🖨 Print QR code</button>}
+            <div className="mb-1 text-xs font-bold tracking-[0.4em] text-arena-gold sm:text-sm">JOIN AT</div>
+            <div className="mb-5 w-full break-all px-2 font-mono text-lg font-black text-white sm:text-2xl lg:text-4xl">{window.location.host || 'this screen'}</div>
+
+            <div className="flex w-full max-w-5xl flex-col items-center justify-center gap-5 lg:flex-row lg:gap-8">
+              <div className="glass-gold glow-ring w-full max-w-md rounded-3xl px-4 py-5 sm:px-10 sm:py-7">
+                <div className="mb-1 text-xs font-bold tracking-[0.35em] text-white/60 sm:text-sm">GAME PIN</div>
+                <div className="font-mono text-5xl font-black tracking-[0.1em] text-gold-grad sm:text-7xl lg:text-8xl">{live.pin}</div>
+              </div>
+              <div className="glass flex items-center gap-4 rounded-3xl px-4 py-4 sm:gap-6 sm:px-6">
+                <QrCode text={PLAY_URL} label="QR code to join the quiz" className="aspect-square w-36 sm:w-48 lg:w-56" />
+                <div className="max-w-[12rem] text-left">
+                  <div className="text-xs font-bold tracking-[0.3em] text-arena-gold sm:text-sm">SCAN TO PLAY</div>
+                  <div className="mt-1 break-all font-mono text-xs font-bold text-white sm:text-sm">{PLAY_URL.replace(/^https?:\/\//, '')}</div>
+                  <p className="mt-1 text-xs text-white/50 sm:text-sm">then type the game PIN and your name</p>
+                  {!tv && <button onClick={() => printJoinCard(PLAY_URL, live.pin, live.quizTitle || 'Live Quiz')}
+                    className="btn-ghost mt-3 px-3 py-1.5 text-xs sm:text-sm">🖨 Print QR code</button>}
+                </div>
               </div>
             </div>
-            <div className="flex items-center gap-3 text-white/60">
+
+            <div className="mt-6 flex items-center gap-3 text-white/60">
               <span className="inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-arena-green" />
-              <span className="text-xl font-bold text-white">{playerCount}</span> joined
+              <span className="font-display text-4xl font-bold text-white">{playerCount}</span> joined
               {locked && <span className="rounded-full bg-arena-red/20 px-2 py-0.5 text-xs text-arena-red">lobby locked</span>}
             </div>
-            {/* Animated "players arriving" tiles (Kahoot-style energy). */}
-            <div className="mt-6 flex max-w-3xl flex-wrap justify-center gap-3">
+            {/* Players arriving: game-style avatar chips. */}
+            <div className="mt-5 flex max-w-4xl flex-wrap justify-center gap-2.5">
               <AnimatePresence>
                 {players.slice(-24).map((p) => (
                   <motion.div
@@ -168,30 +175,22 @@ export default function HostLive({ onExit, tv = false }) {
                     animate={{ scale: 1, y: 0, opacity: 1 }}
                     exit={{ scale: 0, opacity: 0 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 18 }}
-                    className="flex items-center gap-2 rounded-2xl bg-white/10 px-3 py-1.5 ring-1 ring-white/10"
+                    className="glass flex items-center gap-2 rounded-full py-1 pl-1 pr-4"
                   >
-                    <motion.span
-                      animate={{ y: [0, -5, 0] }}
-                      transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}
-                      className="text-2xl"
-                    >{avatarFor(p.id)}</motion.span>
-                    <span className="text-sm font-semibold text-white">{p.nickname}</span>
+                    <Avatar id={p.id} size={32} />
+                    <span className="text-sm font-bold text-white">{p.nickname}</span>
                   </motion.div>
                 ))}
               </AnimatePresence>
             </div>
-            {!tv && <motion.button whileTap={{ scale: canStart && pending !== 'start' ? 0.96 : 1 }}
+            {!tv && <motion.button whileTap={{ scale: canStart && pending !== 'start' ? 0.97 : 1 }}
               onClick={() => { if (canStart && !pending) h.start(); }}
               disabled={!canStart || pending === 'start'}
-              className={`mt-10 rounded-2xl px-12 py-4 text-2xl font-black transition-all ${
-                canStart && pending !== 'start'
-                  ? 'bg-arena-gold text-arena-navy shadow-2xl shadow-arena-gold/30 hover:brightness-110'
-                  : 'cursor-not-allowed bg-white/10 text-white/40'
-              }`}
+              className="btn-3d mt-9 px-14 py-4 text-2xl"
             >
               {pending === 'start' ? 'STARTING…' : canStart ? 'START ▶' : 'Waiting for players…'}
             </motion.button>}
-            {!tv && !canStart && <p className="mt-2 text-sm text-white/40">At least one player must join before you can start.</p>}
+            {!tv && !canStart && <p className="mt-3 text-sm text-white/40">At least one player must join before you can start.</p>}
             {!tv && canStart && error && <p className="mt-2 text-sm text-arena-red">{error}</p>}
           </motion.div>
         )}
@@ -206,12 +205,14 @@ export default function HostLive({ onExit, tv = false }) {
 
         {/* ---------------------------- QUESTION ---------------------------- */}
         {(phase === 'question' || phase === 'reveal') && question && (
-          <motion.div key="q" className={`relative z-10 flex flex-1 flex-col items-center px-3 sm:px-6 ${tv ? 'justify-center pb-16' : ''}`}
+          <motion.div key="q" className={`relative z-10 flex flex-1 flex-col items-center px-3 pt-4 sm:px-6 ${tv ? 'justify-center pb-16' : ''}`}
             initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <div className="mb-1 text-xs font-semibold text-white/50 sm:text-sm">
+            <span className="hud-pill mb-3 text-xs font-bold tracking-wider text-arena-gold sm:text-sm">
               Question {question.index + 1} of {question.total}
+            </span>
+            <div className="glass mb-5 w-full max-w-5xl rounded-3xl px-5 py-5 sm:mb-6 sm:px-8 sm:py-7">
+              <h1 className="break-words text-center text-xl font-extrabold leading-snug text-white sm:text-3xl lg:text-5xl">{question.prompt}</h1>
             </div>
-            <h1 className="mb-4 max-w-4xl break-words text-center text-xl font-extrabold text-white sm:mb-6 sm:text-3xl lg:text-5xl">{question.prompt}</h1>
 
             {phase === 'question' && (
               <div className="mb-6 w-full max-w-3xl sm:mb-8">
@@ -220,43 +221,43 @@ export default function HostLive({ onExit, tv = false }) {
             )}
 
             {/* Answer grid with counts */}
-            <div className="grid w-full max-w-4xl grid-cols-2 gap-2 sm:gap-4">
+            <div className="grid w-full max-w-5xl grid-cols-2 gap-3 sm:gap-5">
               {question.options.map((opt, i) => {
-                // REVEAL ONLY: counts/✅ may only render in the reveal phase.
-                // While the question is live the grid stays 100% blank — no
+                // REVEAL ONLY: counts/tick may only render in the reveal phase.
+                // While the question is live the grid stays 100% blank: no
                 // stale distribution, no correct-choice tick, no hint.
                 const isReveal = phase === 'reveal';
                 const count = isReveal ? (reveal?.distribution?.[i] || 0) : 0;
                 const correct = isReveal && reveal && i === reveal.correctChoice;
+                const t = TILES[i] || TILES[0];
                 return (
                   <motion.div key={opt.id} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.07 }}
-                    className={`relative flex min-h-20 items-center justify-center rounded-2xl p-2 text-center font-bold text-white shadow-xl transition-all sm:min-h-28 sm:p-4 ${correct ? 'ring-8 ring-white scale-[1.02]' : ''} ${phase === 'reveal' && !correct ? 'opacity-40' : ''}`}
-                    style={{ background: TILE_COLORS[i] || '#555' }}>
-                    <span className="line-clamp-3 text-sm drop-shadow sm:text-xl lg:text-3xl">{opt.text}</span>
-                    {phase === 'reveal' && (
+                    className={`relative flex min-h-20 items-center gap-3 rounded-2xl p-3 text-white transition-all sm:min-h-28 sm:p-5 ${correct ? 'z-10 scale-[1.02] ring-8 ring-white glow-correct' : ''} ${isReveal && !correct ? 'opacity-35' : ''}`}
+                    style={{ background: `linear-gradient(180deg, ${t.c1}, ${t.c2})`, boxShadow: `0 7px 0 ${t.edge}, 0 16px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.45)` }}>
+                    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-black/20 text-xl sm:h-14 sm:w-14 sm:text-3xl" aria-hidden="true">{t.label}</span>
+                    <span className="line-clamp-3 min-w-0 flex-1 text-left text-sm font-extrabold drop-shadow sm:text-2xl lg:text-4xl">{opt.text}</span>
+                    {isReveal && (
                       <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300 }}
-                        className="absolute -right-1.5 -top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-white text-sm font-black text-arena-navy shadow-lg sm:-right-2 sm:-top-2 sm:h-12 sm:w-12 sm:text-xl">
+                        className="absolute -right-1.5 -top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-white font-display text-base font-bold text-arena-navy shadow-lg sm:-right-2 sm:-top-2 sm:h-12 sm:w-12 sm:text-2xl">
                         {count}
                       </motion.span>
                     )}
-                    {correct && <span className="absolute left-2 top-2 text-xl sm:left-3 sm:top-3 sm:text-3xl">✅</span>}
+                    {correct && <span className="flex h-8 w-8 flex-none items-center justify-center rounded-full bg-white text-xl font-black text-arena-green sm:h-12 sm:w-12 sm:text-3xl">✓</span>}
                   </motion.div>
                 );
               })}
             </div>
 
             {/* answered counter */}
-            <div className="mt-6 flex w-full flex-wrap items-center justify-center gap-2 sm:mt-8 sm:gap-3">
-              <div className="h-3 w-32 overflow-hidden rounded-full bg-white/10 sm:w-56">
-                <motion.div animate={{ width: `${question.total && phase === 'question' ? (answeredCount / playerCount) * 100 : 0}%` }} className="h-full bg-arena-gold" />
+            <div className="mt-7 flex w-full flex-wrap items-center justify-center gap-3 sm:mt-9">
+              <div className="h-3 w-32 overflow-hidden rounded-full bg-black/30 ring-1 ring-white/15 sm:w-64">
+                <motion.div animate={{ width: `${question.total && phase === 'question' ? (answeredCount / playerCount) * 100 : 0}%` }} className="h-full bg-gradient-to-r from-arena-gold to-yellow-200" />
               </div>
-              <span className="font-mono text-base font-bold text-white sm:text-lg">{answeredCount}/{playerCount}</span>
+              <span className="font-display text-xl font-bold text-white sm:text-2xl">{answeredCount}/{playerCount}</span>
               {!tv && phase === 'reveal' && (
-                <motion.button whileTap={{ scale: pending === 'next' ? 1 : 0.95 }} onClick={() => h.next()}
+                <motion.button whileTap={{ scale: pending === 'next' ? 1 : 0.96 }} onClick={() => h.next()}
                   disabled={pending === 'next'}
-                  className={`ml-auto rounded-xl px-5 py-2 text-base font-black sm:ml-4 sm:px-6 sm:py-2.5 sm:text-lg ${
-                    pending === 'next' ? 'bg-white/10 text-white/50' : 'bg-arena-gold text-arena-navy hover:brightness-110'
-                  }`}>
+                  className="btn-3d ml-auto px-6 py-2.5 text-base sm:ml-4 sm:px-8 sm:text-lg">
                   {pending === 'next' ? '…' : 'Next ▶'}
                 </motion.button>
               )}
@@ -268,29 +269,25 @@ export default function HostLive({ onExit, tv = false }) {
         {phase === 'scoreboard' && scoreboard && (
           <motion.div key="sb" className="relative z-10 flex flex-1 flex-col items-center justify-center px-3 sm:px-6"
             initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-            <h2 className="mb-6 text-2xl font-black text-arena-gold sm:mb-8 sm:text-4xl">LEADERBOARD</h2>
-            <div className="w-full max-w-lg space-y-2 sm:space-y-3">
+            <h2 className="mb-6 font-display text-4xl font-bold tracking-[0.12em] text-gold-grad sm:mb-8 sm:text-6xl">LEADERBOARD</h2>
+            <div className="w-full max-w-xl space-y-2 sm:space-y-3">
               {scoreboard.full.slice(0, 10).map((r, i) => {
                 const maxScore = Math.max(1, ...scoreboard.full.map((x) => x.total));
                 return (
                   <motion.div key={r.playerId} initial={{ opacity: 0, x: -40 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.1 }}
-                    className={`relative flex items-center gap-3 overflow-hidden rounded-2xl px-4 py-2.5 sm:gap-4 sm:px-5 sm:py-3 ${
-                      i === 0 ? 'bg-arena-gold/20 ring-2 ring-arena-gold shadow-lg shadow-arena-gold/20' : 'bg-white/5'
-                    }`}>
+                    className={`relative flex items-center gap-3 overflow-hidden rounded-2xl px-4 py-2.5 sm:gap-4 sm:px-5 sm:py-3 ${i === 0 ? 'glass-gold' : 'glass'}`}>
                     {/* animated score-fill bar behind each row */}
                     <motion.div
-                      className="absolute inset-y-0 left-0 bg-gradient-to-r from-arena-gold/15 to-transparent"
+                      className="absolute inset-y-0 left-0 bg-gradient-to-r from-arena-gold/20 to-transparent"
                       initial={{ width: 0 }}
                       animate={{ width: `${(r.total / maxScore) * 100}%` }}
                       transition={{ delay: 0.3 + i * 0.1, type: 'spring', stiffness: 60, damping: 20 }}
                     />
-                    <motion.span className={`relative text-xl sm:text-2xl`} animate={i === 0 ? { scale: [1, 1.15, 1] } : {}} transition={{ repeat: i === 0 ? Infinity : 0, duration: 1.4 }}>
-                      {i === 0 ? '🏆' : avatarFor(r.playerId)}
-                    </motion.span>
-                    <span className={`relative w-6 font-mono text-lg font-black sm:w-8 sm:text-2xl ${i === 0 ? 'text-arena-gold' : 'text-white/50'}`}>{i + 1}</span>
-                    <span className="relative min-w-0 flex-1 truncate text-base font-bold text-white sm:text-xl">{r.nickname}</span>
+                    <span className={`relative w-7 text-center font-display text-2xl font-bold sm:w-9 sm:text-4xl ${i === 0 ? 'text-gold-grad' : 'text-white/50'}`}>{i + 1}</span>
+                    <span className="relative"><Avatar id={r.playerId} size={40} crown={i === 0} /></span>
+                    <span className="relative min-w-0 flex-1 truncate text-base font-extrabold text-white sm:text-2xl">{r.nickname}</span>
                     <motion.span
-                      className="relative font-mono text-base font-black text-arena-gold sm:text-xl"
+                      className="relative font-display text-xl font-bold text-arena-gold sm:text-3xl"
                       initial={{ scale: 0.6, opacity: 0 }}
                       animate={{ scale: 1, opacity: 1 }}
                       transition={{ delay: 0.5 + i * 0.1, type: 'spring', stiffness: 300 }}
@@ -301,11 +298,9 @@ export default function HostLive({ onExit, tv = false }) {
                 );
               })}
             </div>
-            {!tv && <motion.button whileTap={{ scale: pending === 'next' ? 1 : 0.95 }} onClick={() => h.next()}
+            {!tv && <motion.button whileTap={{ scale: pending === 'next' ? 1 : 0.96 }} onClick={() => h.next()}
               disabled={pending === 'next'}
-              className={`mt-8 rounded-2xl px-8 py-3 text-lg font-black sm:mt-10 sm:px-12 sm:py-3.5 sm:text-xl ${
-                pending === 'next' ? 'bg-white/10 text-white/50' : 'bg-arena-gold text-arena-navy hover:brightness-110'
-              }`}>
+              className="btn-3d mt-8 px-8 py-3 text-lg sm:mt-10 sm:px-12 sm:py-3.5 sm:text-xl">
               {pending === 'next' ? '…' : 'Next Question ▶'}
             </motion.button>}
           </motion.div>
@@ -320,27 +315,28 @@ export default function HostLive({ onExit, tv = false }) {
               myPlayerId={null}
               onAction={tv ? undefined : () => h.finish()}
               actionLabel="Finish & Show Results"
-              actionClassName="bg-white/10 text-white hover:bg-white/20"
+              actionClassName="btn-ghost"
             />
           </motion.div>
         )}
 
         {/* ------------------------------ DONE ------------------------------ */}
         {phase === 'done' && done && (
-          <motion.div key="done" className="relative z-10 flex flex-1 flex-col items-center justify-center px-3 sm:px-6"
+          <motion.div key="done" className="relative z-10 flex flex-1 flex-col items-center justify-center px-3 py-6 sm:px-6"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-            <h2 className="mb-6 text-3xl font-black text-white sm:mb-8 sm:text-5xl">FULL RESULTS</h2>
-            <div className="w-full max-w-lg space-y-2">
+            <h2 className="mb-6 font-display text-4xl font-bold tracking-[0.1em] text-gold-grad sm:mb-8 sm:text-6xl">FULL RESULTS</h2>
+            <div className="w-full max-w-xl space-y-2">
               {done.results.map((r, i) => (
-                <div key={r.playerId} className={`flex items-center gap-3 overflow-hidden rounded-xl px-3 py-2.5 sm:gap-4 sm:px-4 ${i === 0 ? 'bg-arena-gold/20 ring-1 ring-arena-gold' : 'bg-white/5'}`}>
-                  <span className={`w-7 shrink-0 font-mono text-base font-black text-arena-gold sm:w-8 sm:text-lg`}>{i + 1}</span>
-                  <span className="min-w-0 flex-1 truncate font-semibold text-white">{r.nickname}</span>
+                <div key={r.playerId} className={`flex items-center gap-3 overflow-hidden rounded-2xl px-3 py-2 sm:gap-4 sm:px-4 ${i === 0 ? 'glass-gold' : 'glass'}`}>
+                  <span className="w-7 shrink-0 text-center font-display text-xl font-bold text-arena-gold sm:w-9 sm:text-2xl">{i + 1}</span>
+                  <Avatar id={r.playerId} size={32} crown={i === 0} />
+                  <span className="min-w-0 flex-1 truncate font-bold text-white sm:text-lg">{r.nickname}</span>
                   <span className="shrink-0 text-xs text-white/50 sm:text-sm">{r.correct}✓</span>
-                  <span className="shrink-0 font-mono font-black text-arena-gold">{r.total.toLocaleString()}</span>
+                  <span className="shrink-0 font-display text-xl font-bold text-arena-gold">{r.total.toLocaleString()}</span>
                 </div>
               ))}
             </div>
-            {!tv && <button onClick={onExit} className="mt-8 rounded-2xl bg-arena-gold px-8 py-3 text-base font-black text-arena-navy hover:brightness-110 sm:mt-10 sm:px-10 sm:text-lg">
+            {!tv && <button onClick={onExit} className="btn-3d mt-8 px-10 py-3 text-base sm:mt-10 sm:text-lg">
               Back to Dashboard
             </button>}
           </motion.div>
@@ -349,11 +345,4 @@ export default function HostLive({ onExit, tv = false }) {
       {!tv && tvOpen && <><div className="h-24" /><TvRemote winRef={tvWin} onClose={() => setTvOpen(false)} /></>}
     </div>
   );
-}
-
-// Simple 32-bit string hash so avatars are stable per player id.
-function hashStr(s) {
-  let h = 0;
-  for (let i = 0; i < s.length; i++) h = (Math.imul(h, 31) + s.charCodeAt(i)) | 0;
-  return Math.abs(h);
 }

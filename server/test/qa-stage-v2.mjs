@@ -49,7 +49,7 @@ await page.screenshot({ path: path.join(out, '4-spinning.png') });
 await sleep(3500);
 await page.screenshot({ path: path.join(out, '5-reveal-3rd.png') });
 const revealText = await page.locator('body').innerText();
-console.log('reveal shows position + name:', /3rd position/.test(revealText), /Guest Number/.test(revealText));
+console.log('reveal shows position + name:', /3rd position/i.test(revealText), /Guest Number/i.test(revealText));
 await sleep(2500); // lock after reveal
 await api('POST', `/api/raffle/${id}/spin`);
 await sleep(5500);

@@ -1,4 +1,4 @@
-﻿// Final check: quiz TV window, QR decode, PDF, one phone across two browsers, 1000 tickets, icons/splash.
+// Final check: quiz TV window, QR decode, PDF, one phone across two browsers, 1000 tickets, icons/splash.
 // Usage (from server/): node test/qa-final.mjs  (starts its own temp server on 8097)
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
@@ -42,7 +42,7 @@ try {
     await sleep(2000);
     await host.getByRole('button', { name: /^Host/ }).first().click();
     await host.getByText('GAME PIN').first().waitFor({ timeout: 10000 });
-    const pin = (await host.locator('header').innerText()).match(/PIN (\d{6})/)[1];
+    const pin = (await host.locator('header').innerText()).match(/PIN\s+(\d{6})/)[1];
     await host.screenshot({ path: path.join(out, '1-host-lobby.png') });
     const [printed] = await Promise.all([hostCtx.waitForEvent('page'), host.getByText('Print QR code').click()]);
     await printed.waitForSelector('.qr svg');

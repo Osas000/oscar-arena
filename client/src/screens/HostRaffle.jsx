@@ -240,7 +240,7 @@ export default function HostRaffle({ onBack }) {
           <div className="lg:grid lg:grid-cols-2 lg:items-start lg:gap-6">
           <div>
           {/* status card */}
-          <section className="rounded-3xl bg-white/[0.06] p-5 ring-1 ring-white/10">
+          <section className="glass rounded-3xl p-5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h2 className="truncate text-lg font-black text-white">{state.title}</h2>
@@ -252,29 +252,29 @@ export default function HostRaffle({ onBack }) {
             </div>
             <div className="mt-4 flex items-end justify-between">
               <div>
-                <motion.div key={state.count} initial={{ scale: 1.15 }} animate={{ scale: 1 }} className="font-hud text-6xl font-black leading-none text-white">{state.count}</motion.div>
+                <motion.div key={state.count} initial={{ scale: 1.15 }} animate={{ scale: 1 }} className="font-display text-gold-grad text-7xl font-bold leading-none">{state.count}</motion.div>
                 <div className="mt-1 text-sm font-semibold text-white/55">registered</div>
               </div>
               <button onClick={toggleReg} disabled={!!busy || locked}
-                className={`rounded-2xl px-5 py-3 text-base font-black disabled:opacity-50 ${open ? 'bg-white/10 text-white ring-1 ring-white/25 hover:bg-white/20' : 'bg-arena-green text-white hover:brightness-110'}`}>
+                className={`font-display px-5 py-3 text-lg uppercase tracking-wide ${open ? 'btn-ghost' : 'btn-3d btn-green'}`}>
                 {busy === 'status' ? <span className="arena-spinner" /> : null}{open ? 'Close registration' : 'Open registration'}
               </button>
             </div>
           </section>
 
           {/* the draw */}
-          <section className="mt-4 rounded-3xl bg-gradient-to-b from-arena-gold/20 to-white/[0.04] p-5 ring-1 ring-arena-gold/30">
-            <h3 className="text-xs font-black uppercase tracking-[0.25em] text-arena-gold">The draw</h3>
+          <section className="mt-4 glass-gold rounded-3xl p-5">
+            <h3 className="font-display text-sm font-bold uppercase tracking-[0.25em] text-arena-gold">The draw</h3>
             {complete ? (
               <>
                 <p className="mt-3 text-lg font-bold text-white">🎉 All prizes have been drawn.</p>
-                <button onClick={() => { setShowSetup(true); window.scrollTo(0, 0); }} className="mt-3 w-full rounded-2xl bg-arena-green py-3 text-base font-black text-white hover:brightness-110">Start a new draw</button>
+                <button onClick={() => { setShowSetup(true); window.scrollTo(0, 0); }} className="btn-3d btn-green font-display mt-3 w-full py-3 text-xl uppercase">Start a new draw</button>
               </>
             ) : (
               <p className="mt-3 text-base font-semibold text-white/80">Next prize: <span className="font-black text-white">{state.nextPrize !== null ? prizeLabel(state.nextPrize) : '-'}</span></p>
             )}
             <motion.button whileTap={{ scale: spinDisabled ? 1 : 0.97 }} onClick={doSpin} disabled={spinDisabled}
-              className="mt-4 w-full rounded-3xl bg-arena-gold py-6 text-3xl font-black tracking-wide text-arena-navy shadow-2xl shadow-arena-gold/30 hover:brightness-110 disabled:opacity-40">
+              className="btn-3d font-display mt-4 w-full py-6 text-4xl uppercase tracking-widest">
               {locked ? <><span className="arena-spinner" />SPINNING…</> : busy === 'spin' ? <><span className="arena-spinner" />STARTING…</> : '🎰 SPIN'}
             </motion.button>
             {open && state.count > 0 && !complete && (
@@ -283,9 +283,9 @@ export default function HostRaffle({ onBack }) {
 
             <AnimatePresence>
               {peek && (
-                <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="mt-4 rounded-2xl bg-arena-navy p-4 text-center ring-1 ring-white/15">
+                <motion.div initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="glow-ring mt-4 rounded-2xl bg-arena-navy p-4 text-center">
                   <p className="text-xs font-bold uppercase tracking-wider text-arena-gold">{peek.label}</p>
-                  <p className="mt-1 font-hud text-4xl font-black text-white">#{padTicket(peek.ticket)}</p>
+                  <p className="font-display text-gold-grad mt-1 text-6xl font-bold">#{padTicket(peek.ticket)}</p>
                   <p className="mt-1 text-lg font-bold text-white">{peek.name}</p>
                 </motion.div>
               )}
@@ -293,15 +293,15 @@ export default function HostRaffle({ onBack }) {
 
             {lastWon && (
               <button onClick={doRedraw} disabled={!!busy || locked}
-                className="mt-4 w-full rounded-2xl bg-white/10 py-3 text-sm font-bold text-white ring-1 ring-white/20 hover:bg-white/20 disabled:opacity-40">
+                className="btn-ghost mt-4 w-full py-3 text-sm">
                 🔁 Winner not in the room? Redraw {lastWon.label}
               </button>
             )}
           </section>
 
           {/* big screen + poster */}
-          <section className="mt-4 rounded-3xl bg-white/[0.05] p-5 ring-1 ring-white/10">
-            <h3 className="text-xs font-black uppercase tracking-[0.25em] text-white/55">Big screen and QR poster</h3>
+          <section className="mt-4 glass rounded-3xl p-5">
+            <h3 className="font-display text-sm font-bold uppercase tracking-[0.25em] text-white/55">Big screen and QR poster</h3>
             <div className="mt-3 grid grid-cols-2 gap-2">
               <Btn onClick={projectTv} gold>📺 Project to TV</Btn>
               <Btn onClick={() => copy(stageUrl, 'Big-screen link')}>🔗 Copy screen link</Btn>
@@ -316,8 +316,8 @@ export default function HostRaffle({ onBack }) {
           <div className="lg:[&>section:first-child]:mt-0">
           {/* winners */}
           {history.length > 0 && (
-            <section className="mt-4 rounded-3xl bg-white/[0.05] p-5 ring-1 ring-white/10">
-              <h3 className="text-xs font-black uppercase tracking-[0.25em] text-white/55">Draw log</h3>
+            <section className="mt-4 glass rounded-3xl p-5">
+              <h3 className="font-display text-sm font-bold uppercase tracking-[0.25em] text-white/55">Draw log</h3>
               <ul className="mt-3 space-y-2">
                 {history.map((h) => (
                   <li key={h.id} className="flex items-center justify-between gap-3 text-sm">
@@ -332,12 +332,12 @@ export default function HostRaffle({ onBack }) {
           )}
 
           {/* entries */}
-          <section className="mt-4 rounded-3xl bg-white/[0.05] p-5 ring-1 ring-white/10">
+          <section className="mt-4 glass rounded-3xl p-5">
             <div className="flex items-center justify-between gap-3">
-              <h3 className="text-xs font-black uppercase tracking-[0.25em] text-white/55">Entries ({entries.filter((e) => !e.removed).length})</h3>
+              <h3 className="font-display text-sm font-bold uppercase tracking-[0.25em] text-white/55">Entries ({entries.filter((e) => !e.removed).length})</h3>
             </div>
             <input value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search a name or ticket number…"
-              className="mt-3 w-full rounded-xl border-2 border-white/15 bg-white/5 px-4 py-2.5 text-white outline-none placeholder:text-white/30 focus:border-arena-gold" />
+              className="field mt-3 px-4 py-2.5" />
             {entries.length === 0 ? (
               <p className="mt-4 rounded-xl border-2 border-dashed border-white/15 p-6 text-center text-sm text-white/50">Nobody has registered yet.</p>
             ) : (
@@ -363,8 +363,8 @@ export default function HostRaffle({ onBack }) {
           </section>
 
           {/* backup */}
-          <section className="mt-4 rounded-3xl bg-white/[0.05] p-5 ring-1 ring-white/10">
-            <h3 className="text-xs font-black uppercase tracking-[0.25em] text-white/55">Backup</h3>
+          <section className="mt-4 glass rounded-3xl p-5">
+            <h3 className="font-display text-sm font-bold uppercase tracking-[0.25em] text-white/55">Backup</h3>
             <p className="mt-2 text-xs leading-relaxed text-white/50">
               A copy is saved on this device every 20 seconds{savedAt ? ` (last: ${new Date(savedAt).toLocaleTimeString()})` : ''}. Download a file as well before the draw, and do not redeploy the site during the event.
             </p>
@@ -400,11 +400,11 @@ function Shell({ children, onBack, connected = true }) {
         <div className="flex min-w-0 items-center gap-3">
           <Logo size={44} />
           <div className="min-w-0">
-            <h1 className="truncate text-xl font-black text-white">Oscar <span className="text-arena-gold">Draw</span></h1>
+            <h1 className="font-display truncate text-2xl font-bold uppercase tracking-[0.1em] text-white">Oscar <span className="text-gold-grad">Draw</span></h1>
             <p className="text-xs text-white/50">Host remote {connected ? '' : '· reconnecting…'}</p>
           </div>
         </div>
-        <button onClick={onBack} className="rounded-lg bg-white/10 px-3 py-1.5 text-sm font-semibold text-white/75 hover:bg-white/20">← Quizzes</button>
+        <button onClick={onBack} className="btn-ghost px-3 py-1.5 text-sm">← Quizzes</button>
       </header>
       {children}
     </div>
@@ -458,13 +458,13 @@ function SetupForm({ onCreate, busy, existing, onCancel, autoRestore, fileRef })
   };
 
   return (
-    <form onSubmit={submit} className="rounded-3xl bg-white/[0.06] p-5 ring-1 ring-white/10 lg:mx-auto lg:max-w-xl">
+    <form onSubmit={submit} className="glass rounded-3xl p-5 lg:mx-auto lg:max-w-xl">
       <h2 className="text-xl font-black text-white">{existing ? 'Start a new raffle' : 'Set up the raffle'}</h2>
       <p className="mt-1 text-sm text-white/55">Check the details before creating. Prizes are drawn from the last place up to 1st.</p>
 
       <label className="mt-5 mb-1 block text-xs font-bold uppercase tracking-wider text-white/55">Event title</label>
       <input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={80}
-        className="w-full rounded-xl border-2 border-white/15 bg-white/5 px-4 py-2.5 font-semibold text-white outline-none focus:border-arena-gold" />
+        className="field px-4 py-2.5 font-semibold" />
 
       <label className="mt-4 mb-1 block text-xs font-bold uppercase tracking-wider text-white/55">Prizes</label>
       <div className="space-y-2">
@@ -472,7 +472,7 @@ function SetupForm({ onCreate, busy, existing, onCancel, autoRestore, fileRef })
           <div key={i} className="flex items-center gap-2">
             <span className="w-10 shrink-0 text-center text-sm font-black text-arena-gold">{ordinalOf(i + 1)}</span>
             <input value={p} maxLength={60} onChange={(e) => setPrizes((arr) => arr.map((x, j) => (j === i ? e.target.value : x)))}
-              className="min-w-0 flex-1 rounded-xl border-2 border-white/15 bg-white/5 px-3 py-2 text-white outline-none focus:border-arena-gold" />
+              className="field min-w-0 flex-1 px-3 py-2" />
           </div>
         ))}
       </div>
@@ -485,11 +485,11 @@ function SetupForm({ onCreate, busy, existing, onCancel, autoRestore, fileRef })
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div>
           <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-white/55">First ticket</label>
-          <input type="number" inputMode="numeric" value={lo} onChange={(e) => setLo(e.target.value)} className="w-full rounded-xl border-2 border-white/15 bg-white/5 px-3 py-2 font-hud text-white outline-none focus:border-arena-gold" />
+          <input type="number" inputMode="numeric" value={lo} onChange={(e) => setLo(e.target.value)} className="field px-3 py-2 font-hud" />
         </div>
         <div>
           <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-white/55">Last ticket</label>
-          <input type="number" inputMode="numeric" value={hi} onChange={(e) => setHi(e.target.value)} className="w-full rounded-xl border-2 border-white/15 bg-white/5 px-3 py-2 font-hud text-white outline-none focus:border-arena-gold" />
+          <input type="number" inputMode="numeric" value={hi} onChange={(e) => setHi(e.target.value)} className="field px-3 py-2 font-hud" />
         </div>
       </div>
 
@@ -497,7 +497,7 @@ function SetupForm({ onCreate, busy, existing, onCancel, autoRestore, fileRef })
 
       <div className="mt-5 flex gap-2">
         {onCancel && <button type="button" onClick={onCancel} className="flex-1 rounded-xl bg-white/10 py-3 font-bold text-white/70 hover:bg-white/20">Cancel</button>}
-        <motion.button whileTap={{ scale: 0.97 }} disabled={busy} className="flex-[2] rounded-xl bg-arena-gold py-3 text-lg font-black text-arena-navy hover:brightness-110 disabled:opacity-60">
+        <motion.button whileTap={{ scale: 0.97 }} disabled={busy} className="btn-3d font-display flex-[2] py-3 text-2xl uppercase">
           {busy ? <><span className="arena-spinner" />Creating…</> : 'Create raffle 🎟️'}
         </motion.button>
       </div>
