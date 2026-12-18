@@ -314,3 +314,8 @@ button, [role="button"], input, a {
   .btn-3d, .btn-ghost { display: inline-flex; align-items: center; justify-content: center; }
   input, select, textarea { min-height: 44px; font-size: 16px; } /* 16px stops iOS zooming into fields */
 }
+
+/* Avatars: gentle idle bounce; off for people who ask for reduced motion. */
+@keyframes avatar-idle { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-6%) rotate(-2deg); } }
+.avatar-idle { animation: avatar-idle 2.6s ease-in-out infinite; transform-origin: 50% 90%; }
+@media (prefers-reduced-motion: reduce) { .avatar-idle { animation: none; } }
