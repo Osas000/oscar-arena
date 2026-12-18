@@ -1,4 +1,4 @@
-// OSCAR ARENA root — routes Player vs Host mode with hash routing.
+﻿// OSCAR ARENA root â€” routes Player vs Host mode with hash routing.
 import { lazy, Suspense, useEffect, useState } from 'react';
 import { motion } from 'framer-motion';
 import { usePlayer } from './store/usePlayer.js';
@@ -11,6 +11,7 @@ import HostDashboard from './screens/HostDashboard.jsx';
 import QuizBuilder from './screens/QuizBuilder.jsx';
 import HostLive from './screens/HostLive.jsx';
 import DrawGuest from './screens/DrawGuest.jsx';
+import DialogHost from './components/DialogHost.jsx';
 
 // Oscar Draw (raffle) screens that guests never need are loaded on demand so
 // the guest phones download as little as possible.
@@ -19,7 +20,7 @@ const DrawPoster = lazy(() => import('./screens/DrawPoster.jsx'));
 const HostRaffle = lazy(() => import('./screens/HostRaffle.jsx'));
 
 const loadingScreen = (
-  <div className="flex min-h-screen items-center justify-center text-white/60"><span className="arena-spinner" />Loading…</div>
+  <div className="flex min-h-screen items-center justify-center text-white/60"><span className="arena-spinner" />Loadingâ€¦</div>
 );
 
 function parseRoute() {
@@ -74,7 +75,7 @@ export default function App() {
     // ------------------------------- PLAYER -------------------------------
     if (route.mode === 'player') {
       // After a page refresh we hold a resume context but not yet a playerId:
-      // route straight to the game screen which shows "Connecting…" and silently
+      // route straight to the game screen which shows "Connectingâ€¦" and silently
       // re-attaches our identity. Only show the join form when we truly have no
       // session to resume.
       const resuming = player.resumeToken && !player.playerId && (player.sessionId || player.pin);
@@ -105,13 +106,13 @@ export default function App() {
         );
       }
       // Restoring from a live session (refresh / airplane-mode recovery): show
-      // the silent reconnect screen until auth + live session are back — never
+      // the silent reconnect screen until auth + live session are back â€” never
       // flash the PIN form or a stale dashboard mid-restore.
       if (host.restoring && !host.live) {
         return (
           <div className="flex min-h-screen flex-col items-center justify-center px-6 text-center">
-            <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1.6, ease: 'linear' }} className="mb-6 text-5xl">🧭</motion.div>
-            <h2 className="text-xl font-bold text-white">Reconnecting to your session…</h2>
+            <motion.div animate={{ rotate: 360 }} transition={{ repeat: Infinity, duration: 1.6, ease: 'linear' }} className="mb-6 text-5xl">ðŸ§­</motion.div>
+            <h2 className="text-xl font-bold text-white">Reconnecting to your sessionâ€¦</h2>
             <p className="mt-2 text-sm text-white/50">Hold on, we're getting you back in.</p>
           </div>
         );
@@ -171,6 +172,7 @@ export default function App() {
         ))}
       </div>
       <div className="relative z-10">{screen}</div>
+      <DialogHost />
     </>
   );
 }

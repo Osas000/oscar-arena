@@ -41,13 +41,23 @@ async function printJoinCard(url, pin, title) {
 
 // Same keys as the players see on their phones: colour + shape + 3D edge.
 const TILES = [
-  { c1: '#ff6b66', c2: '#d32f2f', edge: '#7a1212', label: '◆' },
-  { c1: '#4d9bff', c2: '#1565d8', edge: '#0b3a85', label: '▲' },
-  { c1: '#5fcf66', c2: '#2e8b34', edge: '#17531b', label: '■' },
-  { c1: '#ffd34d', c2: '#f0a100', edge: '#9a6500', label: '●' },
-  { c1: '#b36bff', c2: '#7b2fb0', edge: '#45146b', label: '⬠' },
-  { c1: '#ffa04d', c2: '#e0630a', edge: '#8a3a00', label: '⬢' },
+  { c1: '#ffe27a', c2: '#ffc021', edge: '#a87400', label: '◆' },
+  { c1: '#fffaf0', c2: '#f0e1b8', edge: '#a8935a', label: '▲' },
+  { c1: '#ffb347', c2: '#ef8a00', edge: '#9a5600', label: '■' },
+  { c1: '#fff1a8', c2: '#f5d144', edge: '#a08a1a', label: '●' },
+  { c1: '#ebc08a', c2: '#c78a3f', edge: '#7a4a14', label: '⬠' },
+  { c1: '#f7e6c4', c2: '#d9bb82', edge: '#8f7440', label: '⬢' },
 ];
+
+// Big-screen option text: steps down with length so even a long sentence fits its key.
+function bigFit(t = '') {
+  const n = String(t).length;
+  if (n <= 14) return 'text-base sm:text-2xl lg:text-4xl';
+  if (n <= 32) return 'text-sm sm:text-xl lg:text-3xl';
+  if (n <= 64) return 'text-sm sm:text-lg lg:text-2xl';
+  if (n <= 110) return 'text-xs sm:text-base lg:text-xl';
+  return 'text-xs sm:text-sm lg:text-lg';
+}
 
 // tv = the audience window on the projector: same game, no host controls.
 export default function HostLive({ onExit, tv = false }) {
@@ -144,9 +154,10 @@ export default function HostLive({ onExit, tv = false }) {
             <div className="mb-5 w-full break-all px-2 font-mono text-lg font-black text-white sm:text-2xl lg:text-4xl">{window.location.host || 'this screen'}</div>
 
             <div className="flex w-full max-w-5xl flex-col items-center justify-center gap-5 lg:flex-row lg:gap-8">
-              <div className="glass-gold glow-ring w-full max-w-md rounded-3xl px-4 py-5 sm:px-10 sm:py-7">
+              <div className="glass-gold glow-ring w-full max-w-xl rounded-3xl px-3 py-5 sm:px-8 sm:py-7">
                 <div className="mb-1 text-xs font-bold tracking-[0.35em] text-white/60 sm:text-sm">GAME PIN</div>
-                <div className="font-mono text-5xl font-black tracking-[0.1em] text-gold-grad sm:text-7xl lg:text-8xl">{live.pin}</div>
+                <div className="whitespace-nowrap px-[0.1em] font-mono font-black leading-tight tracking-[0.04em] text-gold-grad"
+                  style={{ fontSize: 'clamp(2.4rem, 11vw, 5.75rem)' }}>{live.pin}</div>
               </div>
               <div className="glass flex items-center gap-4 rounded-3xl px-4 py-4 sm:gap-6 sm:px-6">
                 <QrCode text={PLAY_URL} label="QR code to join the quiz" className="aspect-square w-36 sm:w-48 lg:w-56" />
@@ -232,10 +243,10 @@ export default function HostLive({ onExit, tv = false }) {
                 const t = TILES[i] || TILES[0];
                 return (
                   <motion.div key={opt.id} initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: i * 0.07 }}
-                    className={`relative flex min-h-20 items-center gap-3 rounded-2xl p-3 text-white transition-all sm:min-h-28 sm:p-5 ${correct ? 'z-10 scale-[1.02] ring-8 ring-white glow-correct' : ''} ${isReveal && !correct ? 'opacity-35' : ''}`}
+                    className={`relative flex min-h-20 items-center gap-3 rounded-2xl p-3 text-arena-navy transition-all sm:min-h-28 sm:p-5 ${correct ? 'z-10 scale-[1.02] ring-8 ring-white glow-correct' : ''} ${isReveal && !correct ? 'opacity-35' : ''}`}
                     style={{ background: `linear-gradient(180deg, ${t.c1}, ${t.c2})`, boxShadow: `0 7px 0 ${t.edge}, 0 16px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.45)` }}>
-                    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-black/20 text-xl sm:h-14 sm:w-14 sm:text-3xl" aria-hidden="true">{t.label}</span>
-                    <span className="line-clamp-3 min-w-0 flex-1 text-left text-sm font-extrabold drop-shadow sm:text-2xl lg:text-4xl">{opt.text}</span>
+                    <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-black/15 text-xl sm:h-14 sm:w-14 sm:text-3xl" aria-hidden="true">{t.label}</span>
+                    <span className={`min-w-0 flex-1 text-left font-extrabold leading-tight [overflow-wrap:anywhere] ${bigFit(opt.text)}`}>{opt.text}</span>
                     {isReveal && (
                       <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300 }}
                         className="absolute -right-1.5 -top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-white font-display text-base font-bold text-arena-navy shadow-lg sm:-right-2 sm:-top-2 sm:h-12 sm:w-12 sm:text-2xl">

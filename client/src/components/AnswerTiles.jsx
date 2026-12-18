@@ -9,13 +9,23 @@
 import { motion } from 'framer-motion';
 
 const TILES = [
-  { c1: '#ff6b66', c2: '#d32f2f', edge: '#7a1212', label: '◆' }, // red    - diamond
-  { c1: '#4d9bff', c2: '#1565d8', edge: '#0b3a85', label: '▲' }, // blue   - triangle
-  { c1: '#5fcf66', c2: '#2e8b34', edge: '#17531b', label: '■' }, // green  - square
-  { c1: '#ffd34d', c2: '#f0a100', edge: '#9a6500', label: '●' }, // yellow - circle
-  { c1: '#b36bff', c2: '#7b2fb0', edge: '#45146b', label: '⬠' }, // purple - pentagon
-  { c1: '#ffa04d', c2: '#e0630a', edge: '#8a3a00', label: '⬢' }, // orange - hexagon
+  { c1: '#ffe27a', c2: '#ffc021', edge: '#a87400', label: '◆' }, // red    - diamond
+  { c1: '#fffaf0', c2: '#f0e1b8', edge: '#a8935a', label: '▲' }, // blue   - triangle
+  { c1: '#ffb347', c2: '#ef8a00', edge: '#9a5600', label: '■' }, // green  - square
+  { c1: '#fff1a8', c2: '#f5d144', edge: '#a08a1a', label: '●' }, // yellow - circle
+  { c1: '#ebc08a', c2: '#c78a3f', edge: '#7a4a14', label: '⬠' }, // purple - pentagon
+  { c1: '#f7e6c4', c2: '#d9bb82', edge: '#8f7440', label: '⬢' }, // orange - hexagon
 ];
+
+// Long options shrink in steps so they always stay inside the key.
+function fitCls(t = '') {
+  const n = String(t).length;
+  if (n <= 14) return 'text-lg sm:text-xl';
+  if (n <= 32) return 'text-base sm:text-lg';
+  if (n <= 64) return 'text-sm sm:text-base';
+  if (n <= 110) return 'text-xs sm:text-sm';
+  return 'text-[11px] sm:text-xs';
+}
 
 export default function AnswerTiles({
   options,
@@ -30,7 +40,7 @@ export default function AnswerTiles({
   return (
     <div className="grid w-full max-w-2xl grid-cols-2 gap-3 sm:gap-4">
       {options.map((opt, i) => {
-        const t = TILES[i] || { c1: '#9aa5a6', c2: '#66706f', edge: '#333', label: '?' };
+        const t = TILES[i] || { c1: '#f0e1b8', c2: '#d9bb82', edge: '#8f7440', label: '?' };
         const isMyPick = myChoice === opt.id;
         const isRight = revealed && opt.id === revealChoice;
         const iWasWrong = isMyPick && myResult && !myResult.correct;
@@ -62,15 +72,15 @@ export default function AnswerTiles({
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.06, type: 'spring', stiffness: 300, damping: 18 }}
             onClick={() => !disabled && !revealed && onPick?.(opt.id)}
-            className={`relative flex min-h-24 items-center gap-2.5 overflow-hidden rounded-2xl px-3 py-3 text-left text-white transition-all sm:min-h-28 sm:gap-3 sm:px-4 ${cls} ${revealed ? '' : 'cursor-pointer active:brightness-90'}`}
+            className={`relative flex min-h-24 items-center gap-2.5 overflow-hidden rounded-2xl px-3 py-3 text-left text-arena-navy transition-all sm:min-h-28 sm:gap-3 sm:px-4 ${cls} ${revealed ? '' : 'cursor-pointer active:brightness-90'}`}
             style={{
               background: `linear-gradient(180deg, ${t.c1} 0%, ${t.c2} 100%)`,
               boxShadow: `0 6px 0 ${t.edge}, 0 14px 26px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.45)`,
             }}
             aria-label={opt.text}
           >
-            <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-black/20 text-2xl text-white/95 shadow-inner sm:h-11 sm:w-11" aria-hidden="true">{t.label}</span>
-            <span className="min-w-0 flex-1 break-words text-base font-extrabold leading-snug drop-shadow sm:text-lg">{opt.text}</span>
+            <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-black/15 text-2xl text-arena-navy/90 shadow-inner sm:h-11 sm:w-11" aria-hidden="true">{t.label}</span>
+            <span className={`min-w-0 flex-1 font-extrabold leading-tight [overflow-wrap:anywhere] ${fitCls(opt.text)}`}>{opt.text}</span>
             {extra}
           </motion.button>
         );

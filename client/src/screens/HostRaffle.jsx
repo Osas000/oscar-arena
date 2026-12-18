@@ -5,6 +5,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import Logo from '../components/Logo.jsx';
 import { drawApi, downloadHostFile, autosave, padTicket, ordinalOf, GUEST_URL } from '../lib/draw.js';
 import { useRaffleLive } from '../lib/useRaffleLive.js';
+import { dialog } from '../lib/dialog.js';
 import { raffleReportPdf } from '../lib/pdf.js';
 import { openProjector } from '../lib/projector.js';
 import TvRemote from '../components/TvRemote.jsx';
@@ -114,18 +115,18 @@ export default function HostRaffle({ onBack }) {
   const prizeLabel = (pos) => (state && state.prizes.find((p) => p.position === pos)?.label) || `${ordinalOf(pos)} prize`;
 
   const doSpin = () => run('spin', () => drawApi.spin(state.id));
-  const doRedraw = () => {
+  const doRedraw = async () => {
     if (!lastWon) return;
-    if (!window.confirm(`Mark #${padTicket(lastWon.ticket)} ${lastWon.name} as NOT in the room and draw ${lastWon.label} again?`)) return;
+    if (!(await dialog.confirm({ title: `Draw ${lastWon.label} again?`, icon: '\u{1F501}', message: `#${padTicket(lastWon.ticket)} ${lastWon.name} will be marked as NOT in the room and a new winner is drawn.`, confirmText: 'Draw again' }))) return;
     run('redraw', () => drawApi.redraw(state.id));
   };
-  const toggleReg = () => {
+  const toggleReg = async () => {
     const next = state.status === 'open' ? 'closed' : 'open';
-    if (next === 'closed' && !window.confirm('Close registration? Nobody new will be able to join.')) return;
+    if (next === 'closed' && !(await dialog.confirm({ title: 'Close registration?', icon: '\u{1F512}', message: 'Nobody new will be able to join the raffle.', confirmText: 'Close registration' }))) return;
     run('status', () => drawApi.setStatus(state.id, next), next === 'open' ? 'Registration is open' : 'Registration closed');
   };
-  const removeEntry = (e) => {
-    if (!window.confirm(`Remove #${padTicket(e.ticket)} ${e.name} from the draw?`)) return;
+  const removeEntry = async (e) => {
+    if (!(await dialog.confirm({ title: 'Remove this guest?', danger: true, message: `#${padTicket(e.ticket)} ${e.name} will be taken out of the draw. You can put them back later.`, confirmText: 'Remove' }))) return;
     run(`rm:${e.id}`, () => drawApi.removeEntry(state.id, e.id), 'Entry removed');
   };
   const restoreEntry = (e) => run(`rs:${e.id}`, () => drawApi.restoreEntry(state.id, e.id), 'Entry restored');
@@ -134,18 +135,18 @@ export default function HostRaffle({ onBack }) {
     ? downloadHostFile(`/api/raffle/${state.id}/backup`, 'oscar-draw-backup.json')
     : downloadHostFile(`/api/raffle/${state.id}/csv`, 'oscar-draw-entries.csv')), 'Downloaded');
 
-  const toggleOnePhone = () => {
-    if (!onePhone && !window.confirm('Block a second ticket from the same phone? In a big crowd this can also block different people with similar phones. You can add them with Add guest.')) return;
+  const toggleOnePhone = async () => {
+    if (!onePhone && !(await dialog.confirm({ title: 'Block a second ticket from one phone?', icon: '\u{1F4F5}', message: 'In a big crowd this can also block different people who have similar phones. You can always add them with Add guest.', confirmText: 'Turn on' }))) return;
     run('onephone', async () => { const r = await drawApi.setOnePhone(!onePhone); setOnePhoneState(r.onePhone); });
   };
 
-  const addGuest = () => {
-    const name = (window.prompt('Full name of the guest to add:') || '').trim();
+  const addGuest = async () => {
+    const name = await dialog.prompt({ title: 'Add a guest', icon: '\u{2795}', label: 'Full name', placeholder: 'e.g. Grace Okafor', confirmText: 'Add guest', maxLength: 60 });
     if (!name) return;
     run('add', async () => {
       const r = await drawApi.addGuest(state.id, name);
       await refresh();
-      window.alert(`${r.entry.name}: ticket number ${r.entry.ticket}`);
+      await dialog.alert({ title: 'Guest added', icon: '\u{1F39F}\u{FE0F}', message: `${r.entry.name} is now ticket number ${r.entry.ticket}.`, confirmText: 'Great' });
     });
   };
 
@@ -166,8 +167,8 @@ export default function HostRaffle({ onBack }) {
     setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   }, 'PDF downloaded');
 
-  const restoreSnapshot = (snap, label) => {
-    if (!window.confirm(`Restore the raffle from ${label}? This puts back its tickets and winners.`)) return;
+  const restoreSnapshot = async (snap, label) => {
+    if (!(await dialog.confirm({ title: 'Restore this raffle?', icon: '\u{267B}\u{FE0F}', message: `Restore from ${label}? This puts back its tickets and winners and replaces the raffle on screen.`, confirmText: 'Restore' }))) return;
     run('restore', async () => { await drawApi.restore(snap); await refresh(); }, 'Raffle restored');
   };
   const onPickFile = async (ev) => {
@@ -382,7 +383,16 @@ export default function HostRaffle({ onBack }) {
 
           </div>
           </div>
-          <button onClick={() => { setShowSetup(true); window.scrollTo(0, 0); }} className="mt-6 w-full rounded-xl py-2 text-sm font-bold text-white/70 ring-1 ring-white/20 hover:text-white">Start a new raffle…</button>
+          <section className="mt-8 glass-gold flex flex-col items-center gap-3 rounded-3xl p-5 text-center sm:flex-row sm:justify-between sm:text-left">
+            <div>
+              <h3 className="font-display text-xl font-bold text-white">Ready for another event?</h3>
+              <p className="mt-1 text-sm text-white/60">Create a fresh raffle with its own tickets and prizes. Download your backup first.</p>
+            </div>
+            <button onClick={() => { setShowSetup(true); window.scrollTo(0, 0); }} disabled={!!busy}
+              className="btn-3d font-display min-h-[52px] w-full shrink-0 px-6 py-3 text-lg uppercase tracking-wide sm:w-auto">
+              <span aria-hidden="true">{'\u2795'}</span> Create new raffle
+            </button>
+          </section>
         </>
       )}
       {/* hidden file input for the setup screen's restore button */}
@@ -442,12 +452,12 @@ function SetupForm({ onCreate, busy, existing, onCancel, autoRestore, fileRef })
   const [hi, setHi] = useState(999);
   const [err, setErr] = useState('');
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault();
     const a = Number(lo); const b = Number(hi);
     if (!title.trim()) return setErr('Give the raffle a title.');
     if (!Number.isInteger(a) || !Number.isInteger(b) || b - a < 9) return setErr('The ticket range needs at least 10 numbers.');
-    if (existing && !window.confirm('Start a NEW raffle? The printed QR code will then lead guests to the new raffle instead of the current one.')) return;
+    if (existing && !(await dialog.confirm({ title: 'Start a NEW raffle?', icon: '\u{1F39F}\u{FE0F}', message: 'The printed QR code will then lead guests to the new raffle instead of the current one.', confirmText: 'Start new raffle' }))) return;
     setErr('');
     onCreate({
       title: title.trim(),

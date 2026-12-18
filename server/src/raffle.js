@@ -425,8 +425,12 @@ export function restore(snap) {
   }
   db.transaction(() => {
     db.prepare('DELETE FROM raffles WHERE id = ?').run(r.id);
+    // The newest raffle is the "active" one. A restored backup must become the active raffle, otherwise an
+    // older backup would show for a moment and then vanish behind a newer (empty) raffle.
+    const newest = (db.prepare('SELECT MAX(created_at) AS m FROM raffles').get() || {}).m || 0;
+    const createdAt = Math.max(Number(r.createdAt) || 0, newest);
     db.prepare('INSERT INTO raffles (id, title, status, range_min, range_max, draw_order, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)')
-      .run(r.id, String(r.title), r.status === 'open' ? 'open' : 'closed', r.rangeMin, r.rangeMax, JSON.stringify(r.drawOrder || [3, 2, 1]), r.createdAt || Math.floor(Date.now() / 1000));
+      .run(r.id, String(r.title), r.status === 'open' ? 'open' : 'closed', r.rangeMin, r.rangeMax, JSON.stringify(r.drawOrder || [3, 2, 1]), createdAt || Math.floor(Date.now() / 1000));
     const ip = db.prepare('INSERT INTO raffle_prizes (raffle_id, position, label) VALUES (?, ?, ?)');
     for (const p of snap.prizes) ip.run(r.id, p.position, p.label);
     const ie = db.prepare('INSERT INTO raffle_entries (id, raffle_id, name, ticket, token, removed, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)');
