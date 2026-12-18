@@ -307,3 +307,10 @@ button, [role="button"], input, a {
 @media (prefers-reduced-motion: reduce) {
   .btn-3d::after, .arena-ambience::before, .float-y, .radar::before, .radar::after, .shimmer::after { animation: none !important; }
 }
+
+/* Touch comfort: every tappable button is at least 44px tall on phones/tablets. */
+@media (pointer: coarse), (max-width: 640px) {
+  .btn-3d, .btn-ghost, .btn-green, button.btn { min-height: 44px; }
+  .btn-3d, .btn-ghost { display: inline-flex; align-items: center; justify-content: center; }
+  input, select, textarea { min-height: 44px; font-size: 16px; } /* 16px stops iOS zooming into fields */
+}
