@@ -75,7 +75,8 @@ function hit(dest, { t, dur, freq, q = 1, vol = 0.2, type = 'bandpass' }) {
   const f = ctx.createBiquadFilter();
   f.type = type; f.frequency.value = freq; f.Q.value = q;
   const g = ctx.createGain();
-  g.gain.setValueAtTime(vol, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(vol, t + 0.003);
   g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   s.connect(f).connect(g).connect(dest);
   s.start(t, Math.random() * 1.5);
@@ -176,35 +177,47 @@ export function playSpin(sec = 6) {
   crash(master, t0 + sec, 1.8, 0.4);
 }
 
-// Clapping crowd: hundreds of tiny noise bursts that swell and fade, plus a few cheers.
-export function playApplause(sec = 6.5) {
+// Clapping crowd: a soft roar of many hands underneath, with thousands of individual claps on top.
+// Each clap is 2-3 tiny noise bursts a few ms apart (hands never land together), density swells
+// fast, holds, then thins out like a real room.
+export function playApplause(sec = 6) {
   if (!ready()) return;
   const t0 = ctx.currentTime + 0.05;
-  const n = Math.round(sec * 60);
-  for (let i = 0; i < n; i++) {
-    const x = Math.random();
-    const t = t0 + x * sec;
-    const swell = Math.sin(Math.PI * Math.min(1, x * 1.15)) ** 0.6; // fast rise, slow fade
-    hit(master, { t, dur: 0.03 + Math.random() * 0.05, freq: 1100 + Math.random() * 2600, q: 0.7, vol: 0.34 * swell + 0.02 });
+  // 1. the roar: looped noise, band-limited, with a smooth swell and fade
+  const bed = ctx.createBufferSource();
+  bed.buffer = noiseBuf(); bed.loop = true;
+  const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.45;
+  const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5200;
+  const bg = ctx.createGain();
+  bg.gain.setValueAtTime(0.0001, t0);
+  bg.gain.linearRampToValueAtTime(0.11, t0 + 0.9);
+  bg.gain.setValueAtTime(0.11, t0 + sec * 0.55);
+  bg.gain.linearRampToValueAtTime(0.0001, t0 + sec + 0.6);
+  bed.connect(bp).connect(lp).connect(bg).connect(master);
+  bed.start(t0, Math.random());
+  bed.stop(t0 + sec + 0.8);
+  // 2. individual claps, density follows the same swell
+  let t = 0;
+  while (t < sec) {
+    const x = t / sec;
+    const dens = Math.min(1, x / 0.12) * (x < 0.55 ? 1 : Math.max(0.05, 1 - (x - 0.55) / 0.45));
+    const rate = 6 + 38 * dens;            // claps per second
+    t += (0.4 + Math.random() * 1.2) / rate;
+    const base = 900 + Math.random() * 1900;
+    const hands = 2 + Math.floor(Math.random() * 2);
+    for (let h = 0; h < hands; h++) {
+      hit(master, { t: t0 + t + h * (0.004 + Math.random() * 0.012), dur: 0.05 + Math.random() * 0.06, freq: base * (0.85 + Math.random() * 0.3), q: 1.1 + Math.random() * 1.6, vol: (0.05 + 0.13 * dens) * (0.5 + Math.random() * 0.8) });
+    }
   }
-  // cheers (rising 'woo') and a couple of whistles
-  for (let k = 0; k < 7; k++) {
-    voice(master, { freq: 380 + Math.random() * 260, slideTo: 700 + Math.random() * 400, t: t0 + 0.15 + Math.random() * sec * 0.6, dur: 0.55, type: 'sawtooth', vol: 0.045 });
+  // 3. a few warm cheers and one whistle, early in the swell
+  for (let k = 0; k < 4; k++) {
+    voice(master, { freq: 300 + Math.random() * 120, slideTo: 520 + Math.random() * 200, t: t0 + 0.4 + Math.random() * sec * 0.4, dur: 0.6, type: 'triangle', vol: 0.035 });
   }
-  for (let k = 0; k < 3; k++) {
-    const t = t0 + 0.6 + k * 1.4 + Math.random();
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.type = 'sine';
-    o.frequency.setValueAtTime(2000, t);
-    o.frequency.exponentialRampToValueAtTime(2700, t + 0.45);
-    g.gain.setValueAtTime(0.0001, t);
-    g.gain.exponentialRampToValueAtTime(0.07, t + 0.05);
-    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6);
-    o.connect(g).connect(master);
-    o.start(t);
-    o.stop(t + 0.7);
-  }
+  const w = t0 + 0.8 + Math.random() * 0.8;
+  const o = ctx.createOscillator(); const g = ctx.createGain();
+  o.type = 'sine'; o.frequency.setValueAtTime(2000, w); o.frequency.exponentialRampToValueAtTime(2600, w + 0.5);
+  g.gain.setValueAtTime(0.0001, w); g.gain.exponentialRampToValueAtTime(0.045, w + 0.08); g.gain.exponentialRampToValueAtTime(0.0001, w + 0.65);
+  o.connect(g).connect(master); o.start(w); o.stop(w + 0.7);
 }
 
 // ------------------------------------------------------------ background music

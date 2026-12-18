@@ -22,7 +22,9 @@ function pickVoice() {
 }
 function speak(onDone) {
   try {
-    if (!isSoundEnabled()) { if (onDone) onDone(); return; }
+    // The voice belongs to the TV/laptop window only: a phone (coarse pointer, small screen) stays silent.
+    const phone = window.matchMedia('(pointer: coarse)').matches && Math.min(window.screen.width, window.screen.height) < 700;
+    if (phone || !isSoundEnabled()) { if (onDone) onDone(); return; }
     const s = window.speechSynthesis;
     s.cancel();
     const go = () => {
@@ -156,10 +158,16 @@ export default function DrawStage() {
     const D = Math.max(3000, p.durationMs || 7000);
     const run = D * 0.86;
     const numbers = [...(p.reel || [p.ticket])].sort((a, b) => a - b);
-    playSpin(run / 1000);
+    // Announcement first: 'SPIN FOR 3RD PRIZE' then 3 - 2 - 1, so the room knows the spin is coming.
+    const O = 3600;
+    setSpin({ label: p.label, lit: null, numbers, intro: 3 });
+    tick();
+    later(() => { tick(); setSpin((s) => s && { ...s, intro: 2 }); }, 1000);
+    later(() => { tick(); setSpin((s) => s && { ...s, intro: 1 }); }, 2000);
+    later(() => { tick(); setSpin((s) => s && { ...s, intro: 0 }); }, 3000);
+    later(() => { setSpin((s) => s && { ...s, intro: null }); playSpin(run / 1000); }, O);
     const N = Math.max(30, Math.round(run / 110));
     let last = null;
-    setSpin({ label: p.label, lit: null, numbers });
     for (let i = 1; i <= N; i++) {
       const x = i / N;
       later(() => {
@@ -168,7 +176,7 @@ export default function DrawStage() {
         last = v;
         setSpin((s) => s && { ...s, lit: v });
         tick();
-      }, run * (0.3 * x + 0.7 * x * x * x));
+      }, O + run * (0.3 * x + 0.7 * x * x * x));
     }
     later(() => {
       setReveal({ label: p.label, position: p.position, ticket: p.ticket, name: p.name });
@@ -176,7 +184,7 @@ export default function DrawStage() {
       playApplause();
       playPodium();
       confettiBurst(null, { count: 260, duration: 5200 });
-    }, D);
+    }, O + D);
   }, []);
 
   const { state, connected, loaded } = useRaffleLive({ role: 'stage', on: { onSpin } });
@@ -239,7 +247,20 @@ export default function DrawStage() {
   const numbers = spin ? spin.numbers : (state?.tickets || []).filter((t) => !winners.some((w) => w.ticket === t));
 
   let body;
-  if (!entered) {
+  if (spin && spin.intro != null) {
+    body = (
+      <div className="relative flex flex-1 flex-col items-center justify-center gap-[3vh] text-center">
+        <motion.p key={spin.label} initial={{ y: -30, opacity: 0 }} animate={{ y: 0, opacity: 1 }}
+          className="font-display font-bold uppercase tracking-[0.18em] text-white" style={big(5)}>Get ready</motion.p>
+        <motion.h2 key={'l' + spin.label} initial={{ scale: 0.6, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 160, damping: 12 }}
+          className="font-display text-gold-grad font-black uppercase" style={{ fontSize: 'clamp(2.2rem, 11vh, 9rem)', lineHeight: 1.05 }}>Spin for {spin.label}</motion.h2>
+        <motion.div key={'n' + spin.intro} initial={{ scale: 2.2, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ type: 'spring', stiffness: 220, damping: 14 }}
+          className="font-hud font-black text-white" style={{ fontSize: 'clamp(6rem, 34vh, 36rem)', lineHeight: 1, textShadow: '0 0 80px rgba(255,184,28,0.9)' }}>
+          {spin.intro > 0 ? spin.intro : 'GO!'}
+        </motion.div>
+      </div>
+    );
+  } else if (!entered) {
     body = (
       <div className="flex flex-1 flex-col items-center justify-center gap-[5vh] text-center">
         <Logo size={120} />
