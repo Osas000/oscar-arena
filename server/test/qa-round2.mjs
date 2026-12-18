@@ -69,7 +69,7 @@ for (let k = 0; k < 6; k++) {
   await api('POST', `/api/raffle/${id}/spin`);
   await sleep(2000);
   if (k === 0) await tv.screenshot({ path: path.join(out, '5-tv-spinning.png') });
-  await sleep(3200);
+  await sleep(6800); // 3.6 s 'SPIN FOR ... 3-2-1' intro + reel
   if (k === 0 || k === 5) await tv.screenshot({ path: path.join(out, `6-tv-reveal-${k}.png`) });
   if (k === 5) {
     const t = await tv.locator('body').innerText();

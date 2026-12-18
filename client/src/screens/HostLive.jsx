@@ -163,7 +163,10 @@ export default function HostLive({ onExit, tv = false }) {
                 <QrCode text={PLAY_URL} label="QR code to join the quiz" className="aspect-square w-36 sm:w-48 lg:w-56" />
                 <div className="max-w-[12rem] text-left">
                   <div className="text-xs font-bold tracking-[0.3em] text-arena-gold sm:text-sm">SCAN TO PLAY</div>
-                  <div className="mt-1 break-all font-mono text-xs font-bold text-white sm:text-sm">{PLAY_URL.replace(/^https?:\/\//, '')}</div>
+                  <div className="mt-1 font-mono text-xs font-bold leading-snug text-white sm:text-sm">
+                    <div className="break-all">{PLAY_URL.replace(/^https?:\/\//, '').replace('/#/player', '')}</div>
+                    <div className="text-arena-gold">/#/player</div>
+                  </div>
                   <p className="mt-1 text-xs text-white/50 sm:text-sm">then type the game PIN and your name</p>
                   {!tv && <button onClick={() => printJoinCard(PLAY_URL, live.pin, live.quizTitle || 'Live Quiz')}
                     className="btn-ghost mt-3 px-3 py-1.5 text-xs sm:text-sm">🖨 Print QR code</button>}
@@ -173,7 +176,7 @@ export default function HostLive({ onExit, tv = false }) {
 
             <div className="mt-6 flex items-center gap-3 text-white/60">
               <span className="inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-arena-green" />
-              <span className="font-display text-4xl font-bold text-white">{playerCount}</span> joined
+              <span className="font-display text-5xl font-bold text-white sm:text-6xl">{playerCount}</span> joined
               {locked && <span className="rounded-full bg-arena-red/20 px-2 py-0.5 text-xs text-arena-red">lobby locked</span>}
             </div>
             {/* Players arriving: game-style avatar chips. */}
@@ -186,10 +189,10 @@ export default function HostLive({ onExit, tv = false }) {
                     animate={{ scale: 1, y: 0, opacity: 1 }}
                     exit={{ scale: 0, opacity: 0 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 18 }}
-                    className="glass flex items-center gap-2 rounded-full py-1 pl-1 pr-4"
+                    className="glass flex items-center gap-3 rounded-full py-1.5 pl-1.5 pr-5"
                   >
-                    <Avatar id={p.id} size={32} />
-                    <span className="text-sm font-bold text-white">{p.nickname}</span>
+                    <Avatar id={p.id} size={52} />
+                    <span className="text-base font-bold text-white sm:text-lg">{p.nickname}</span>
                   </motion.div>
                 ))}
               </AnimatePresence>
