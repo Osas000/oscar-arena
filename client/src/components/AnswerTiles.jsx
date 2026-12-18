@@ -36,9 +36,11 @@ export default function AnswerTiles({
   onPick,
 }) {
   const revealed = revealChoice != null;
+  // Any long option: stack the keys one per row on a phone so each gets the full width.
+  const stack = options.some((o) => String(o.text).length > 34);
 
   return (
-    <div className="grid w-full max-w-2xl grid-cols-2 gap-3 sm:gap-4">
+    <div className={`grid w-full max-w-2xl gap-3 sm:gap-4 ${stack ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'}`}>
       {options.map((opt, i) => {
         const t = TILES[i] || { c1: '#f0e1b8', c2: '#d9bb82', edge: '#8f7440', label: '?' };
         const isMyPick = myChoice === opt.id;
@@ -72,7 +74,7 @@ export default function AnswerTiles({
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: i * 0.06, type: 'spring', stiffness: 300, damping: 18 }}
             onClick={() => !disabled && !revealed && onPick?.(opt.id)}
-            className={`relative flex min-h-24 items-center gap-2.5 overflow-hidden rounded-2xl px-3 py-3 text-left text-arena-navy transition-all sm:min-h-28 sm:gap-3 sm:px-4 ${cls} ${revealed ? '' : 'cursor-pointer active:brightness-90'}`}
+            className={`relative flex ${stack ? 'min-h-16' : 'min-h-24'} items-center gap-2.5 overflow-hidden rounded-2xl px-3 py-3 text-left text-arena-navy transition-all sm:min-h-28 sm:gap-3 sm:px-4 ${cls} ${revealed ? '' : 'cursor-pointer active:brightness-90'}`}
             style={{
               background: `linear-gradient(180deg, ${t.c1} 0%, ${t.c2} 100%)`,
               boxShadow: `0 6px 0 ${t.edge}, 0 14px 26px rgba(0,0,0,0.32), inset 0 1px 0 rgba(255,255,255,0.45)`,
