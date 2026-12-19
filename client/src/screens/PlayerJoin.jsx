@@ -76,7 +76,7 @@ export default function PlayerJoin({ onBack }) {
             className="field px-4 py-3.5 text-lg font-semibold"
           />
         </div>
-        {(err || error) && <p role="alert" className="rounded-xl bg-arena-red/15 px-3 py-2 text-sm font-semibold text-arena-red ring-1 ring-arena-red/30">{err || error}</p>}
+        {(err || error) && <p role="alert" className="rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold text-red-300 ring-1 ring-white/20">{err || error}</p>}
 
         <motion.button
           whileTap={{ scale: 0.98 }}

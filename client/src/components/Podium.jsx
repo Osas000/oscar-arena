@@ -26,7 +26,7 @@ function CountUp({ value }) {
 const RANK = [
   { medal: '🥇', label: 'CHAMPION', tall: 'h-36 sm:h-56', grad: 'from-[#fff0b3] via-arena-gold to-[#d98200]', ink: 'text-arena-navy', slot: 'center', av: 72 },
   { medal: '🥈', label: 'RUNNER-UP', tall: 'h-28 sm:h-40', grad: 'from-slate-100 via-slate-300 to-slate-500', ink: 'text-arena-navy', slot: 'left', av: 56 },
-  { medal: '🥉', label: 'THIRD', tall: 'h-24 sm:h-32', grad: 'from-[#f5c590] via-[#cd7f32] to-[#7a4313]', ink: 'text-white', slot: 'right', av: 56 },
+  { medal: '🥉', label: 'THIRD', tall: 'h-24 sm:h-32', grad: 'from-[#ffe0b0] via-[#e8a35a] to-[#b06c00]', ink: 'text-white', slot: 'right', av: 56 },
 ];
 
 export default function Podium({ top3, myPlayerId, onAction, actionLabel, actionClassName }) {

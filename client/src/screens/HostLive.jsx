@@ -41,12 +41,12 @@ async function printJoinCard(url, pin, title) {
 
 // Same keys as the players see on their phones: colour + shape + 3D edge.
 const TILES = [
-  { c1: '#ffe27a', c2: '#ffc021', edge: '#a87400', label: '◆' },
-  { c1: '#fffaf0', c2: '#f0e1b8', edge: '#a8935a', label: '▲' },
-  { c1: '#ffb347', c2: '#ef8a00', edge: '#9a5600', label: '■' },
-  { c1: '#fff1a8', c2: '#f5d144', edge: '#a08a1a', label: '●' },
-  { c1: '#ebc08a', c2: '#c78a3f', edge: '#7a4a14', label: '⬠' },
-  { c1: '#f7e6c4', c2: '#d9bb82', edge: '#8f7440', label: '⬢' },
+  { c1: '#ffe27a', c2: '#ffc021', edge: '#b07a00', label: '◆' },
+  { c1: '#ffe27a', c2: '#ffc021', edge: '#b07a00', label: '▲' },
+  { c1: '#ffe27a', c2: '#ffc021', edge: '#b07a00', label: '■' },
+  { c1: '#ffe27a', c2: '#ffc021', edge: '#b07a00', label: '●' },
+  { c1: '#ffe27a', c2: '#ffc021', edge: '#b07a00', label: '⬠' },
+  { c1: '#ffe27a', c2: '#ffc021', edge: '#b07a00', label: '⬢' },
 ];
 
 // Big-screen option text: steps down with length so even a long sentence fits its key.
@@ -139,7 +139,7 @@ export default function HostLive({ onExit, tv = false }) {
           {live && <span className="hud-pill font-mono text-xs font-bold text-white/85 sm:text-sm">PIN <span className="text-arena-gold">{live.pin}</span></span>}
           {!tv && <button onClick={project} className="btn-3d px-3 py-1.5 text-xs sm:text-sm">📺 {tvOpen ? 'TV is on' : 'Project to TV'}</button>}
           {!tv && <button onClick={onExit} disabled={pending === 'end'}
-            className="btn-ghost px-3 py-1.5 text-xs hover:!bg-arena-red/40 sm:text-sm">
+            className="btn-ghost px-3 py-1.5 text-xs hover:!bg-white/20 sm:text-sm">
             {pending === 'end' ? <><span className="arena-spinner" />Ending…</> : 'End session'}
           </button>}
         </div>
@@ -177,7 +177,7 @@ export default function HostLive({ onExit, tv = false }) {
             <div className="mt-6 flex items-center gap-3 text-white/60">
               <span className="inline-block h-2.5 w-2.5 animate-pulse rounded-full bg-arena-green" />
               <span className="font-display text-5xl font-bold text-white sm:text-6xl">{playerCount}</span> joined
-              {locked && <span className="rounded-full bg-arena-red/20 px-2 py-0.5 text-xs text-arena-red">lobby locked</span>}
+              {locked && <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-red-300">lobby locked</span>}
             </div>
             {/* Players arriving: game-style avatar chips. */}
             <div className="mt-5 flex max-w-4xl flex-wrap justify-center gap-2.5">
@@ -205,7 +205,7 @@ export default function HostLive({ onExit, tv = false }) {
               {pending === 'start' ? 'STARTING…' : canStart ? 'START ▶' : 'Waiting for players…'}
             </motion.button>}
             {!tv && !canStart && <p className="mt-3 text-sm text-white/40">At least one player must join before you can start.</p>}
-            {!tv && canStart && error && <p className="mt-2 text-sm text-arena-red">{error}</p>}
+            {!tv && canStart && error && <p className="mt-2 text-sm text-red-300">{error}</p>}
           </motion.div>
         )}
 
@@ -249,7 +249,7 @@ export default function HostLive({ onExit, tv = false }) {
                     className={`relative flex min-h-20 items-center gap-3 rounded-2xl p-3 text-arena-navy transition-all sm:min-h-28 sm:p-5 ${correct ? 'z-10 scale-[1.02] ring-8 ring-white glow-correct' : ''} ${isReveal && !correct ? 'opacity-35' : ''}`}
                     style={{ background: `linear-gradient(180deg, ${t.c1}, ${t.c2})`, boxShadow: `0 7px 0 ${t.edge}, 0 16px 30px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.45)` }}>
                     <span className="flex h-9 w-9 flex-none items-center justify-center rounded-xl bg-black/15 text-xl sm:h-14 sm:w-14 sm:text-3xl" aria-hidden="true">{t.label}</span>
-                    <span className={`min-w-0 flex-1 text-left font-extrabold leading-tight [overflow-wrap:anywhere] ${bigFit(opt.text)}`}>{opt.text}</span>
+                    <span className={`min-w-0 flex-1 text-left font-extrabold leading-tight [overflow-wrap:anywhere] ${bigFit(question.options.reduce((a, o) => (String(o.text).length > a.length ? String(o.text) : a), ''))}`}>{opt.text}</span>
                     {isReveal && (
                       <motion.span initial={{ scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300 }}
                         className="absolute -right-1.5 -top-1.5 flex h-8 w-8 items-center justify-center rounded-full bg-white font-display text-base font-bold text-arena-navy shadow-lg sm:-right-2 sm:-top-2 sm:h-12 sm:w-12 sm:text-2xl">

@@ -78,7 +78,7 @@ export default function HostDashboard({ onOpenBuilder, onHost }) {
       </header>
 
       {hostError && (
-        <div className="mb-4 rounded-xl bg-arena-red/15 px-4 py-3 text-sm font-semibold text-arena-red ring-1 ring-arena-red/40">
+        <div className="mb-4 rounded-xl bg-white/10 px-4 py-3 text-sm font-semibold text-red-300 ring-1 ring-white/20">
           ⚠ Could not host: {hostError}
         </div>
       )}
@@ -140,7 +140,7 @@ export default function HostDashboard({ onOpenBuilder, onHost }) {
               {hostingQuizId === q.id ? <><span className="arena-spinner" />Hosting…</> : 'Host ▶'}
             </motion.button>
             <button onClick={() => askRemove(q.id)} disabled={deletingId !== null || hostingQuizId !== null}
-              className={`rounded-xl px-2.5 py-2 text-sm font-bold disabled:opacity-40 ${confirmId === q.id ? 'bg-arena-red text-white' : 'bg-arena-red/20 text-arena-red hover:bg-arena-red/40'}`}
+              className={`rounded-xl px-2.5 py-2 text-sm font-bold disabled:opacity-40 ${confirmId === q.id ? 'bg-arena-red text-white' : 'bg-white/10 text-red-300 hover:bg-white/20'}`}
               title="Delete quiz" aria-label={confirmId === q.id ? 'Confirm delete quiz' : 'Delete quiz'}>
               {deletingId === q.id ? <span className="arena-spinner" /> : confirmId === q.id ? 'Delete?' : '✕'}
             </button>
@@ -173,7 +173,7 @@ export default function HostDashboard({ onOpenBuilder, onHost }) {
             <input value={confirmPin} onChange={(e) => setConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 8))} type="password" inputMode="numeric" placeholder="••••••"
               className="field mb-4 px-4 py-2.5 text-center font-mono text-2xl tracking-widest" />
 
-            {pinErr && <p className="mb-3 text-sm font-medium text-arena-red">{pinErr}</p>}
+            {pinErr && <p className="mb-3 text-sm font-medium text-red-300">{pinErr}</p>}
 
             <div className="flex gap-2">
               <button type="button" onClick={() => setShowPinModal(false)} className="btn-ghost flex-1 py-3">

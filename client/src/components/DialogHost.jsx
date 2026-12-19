@@ -53,7 +53,7 @@ export default function DialogHost() {
             <div className="pointer-events-none absolute -right-10 -top-10 h-32 w-32 rounded-full bg-arena-gold/20 blur-2xl" />
             <div className="relative">
               <div className="mb-3 flex items-center gap-3">
-                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-xl ${o.danger ? 'bg-arena-red/20' : 'bg-arena-gold/20'}`}>
+                <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl text-xl ${o.danger ? 'bg-white/10' : 'bg-arena-gold/20'}`}>
                   {o.icon || (kind === 'prompt' ? '✏️' : o.danger ? '⚠️' : kind === 'alert' ? '✅' : '❓')}
                 </span>
                 <h2 className="font-display text-2xl font-bold leading-tight text-white">{o.title || (kind === 'alert' ? 'Done' : 'Please confirm')}</h2>

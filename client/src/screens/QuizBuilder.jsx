@@ -109,7 +109,7 @@ export default function QuizBuilder({ quizId, onBack, onHost }) {
         </div>
       </header>
 
-      {error && <p className="mb-4 rounded-xl bg-arena-red/15 px-4 py-2 text-sm text-arena-red">{error}</p>}
+      {error && <p className="mb-4 rounded-xl bg-white/10 px-4 py-2 text-sm text-red-300">{error}</p>}
       {loading && <p className="text-white/50">Loading quiz…</p>}
 
       <div className="space-y-5">
@@ -119,7 +119,7 @@ export default function QuizBuilder({ quizId, onBack, onHost }) {
             <div className="mb-1 flex items-center justify-between">
               <span className="font-display text-sm font-bold tracking-[0.2em] text-arena-gold">QUESTION {qi + 1}</span>
               <div className="flex gap-1">
-                <button onClick={() => removeQuestion(qi)} title="Remove question" className="rounded px-2 py-0.5 text-white/50 hover:bg-arena-red/30 hover:text-arena-red">✕</button>
+                <button onClick={() => removeQuestion(qi)} title="Remove question" className="rounded px-2 py-0.5 text-white/50 hover:bg-white/20 hover:text-red-300">✕</button>
               </div>
             </div>
             <textarea
@@ -161,7 +161,7 @@ export default function QuizBuilder({ quizId, onBack, onHost }) {
                     className="flex-1 bg-transparent text-white outline-none placeholder:text-white/30"
                   />
                   {q.options.length > 2 && (
-                    <button type="button" onClick={() => removeOption(qi, oi)} className="text-white/40 hover:text-arena-red">✕</button>
+                    <button type="button" onClick={() => removeOption(qi, oi)} className="text-white/40 hover:text-red-300">✕</button>
                   )}
                 </label>
               ))}

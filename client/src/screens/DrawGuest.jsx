@@ -223,7 +223,7 @@ export default function DrawGuest() {
           <input value={hp} onChange={(e) => setHp(e.target.value)} tabIndex={-1} autoComplete="off" aria-hidden="true"
             style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} name="website" />
 
-          {err && <p role="alert" className="mt-3 rounded-xl bg-arena-red/15 px-3 py-2 text-sm font-semibold text-arena-red ring-1 ring-arena-red/30">{err}</p>}
+          {err && <p role="alert" className="mt-3 rounded-xl bg-white/10 px-3 py-2 text-sm font-semibold text-red-300 ring-1 ring-white/20">{err}</p>}
 
           <motion.button whileTap={{ scale: busy ? 1 : 0.97 }} disabled={busy || name.trim().length < 2}
             className="btn-3d font-display mt-6 w-full py-4 text-2xl uppercase">

@@ -118,7 +118,7 @@ export default function PlayerGame({ onLeave }) {
             >
               {myResult.correct ? '✓' : '✗'}
             </motion.div>
-            <h2 className={`font-display text-4xl font-bold ${myResult.correct ? 'text-arena-green' : 'text-arena-red'}`}>
+            <h2 className={`font-display text-4xl font-bold ${myResult.correct ? 'text-arena-green' : 'text-red-300'}`}>
               {myResult.correct ? 'Correct!' : 'Not quite'}
             </h2>
             {myResult.correct && (

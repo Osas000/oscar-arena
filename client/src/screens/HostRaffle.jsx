@@ -207,8 +207,8 @@ export default function HostRaffle({ onBack }) {
   if (boot === 'error') {
     return (
       <Shell onBack={onBack}>
-        <div className="mt-10 rounded-2xl bg-arena-red/15 p-5 text-center ring-1 ring-arena-red/40">
-          <p className="font-bold text-arena-red">{bootErr}</p>
+        <div className="mt-10 rounded-2xl bg-white/10 p-5 text-center ring-1 ring-white/20">
+          <p className="font-bold text-red-300">{bootErr}</p>
           <button onClick={() => { setBoot('loading'); refresh(); }} className="mt-4 rounded-xl bg-white/10 px-5 py-2 font-bold text-white hover:bg-white/20">Try again</button>
         </div>
       </Shell>
@@ -353,7 +353,7 @@ export default function HostRaffle({ onBack }) {
                     </span>
                     {e.removed
                       ? <button onClick={() => restoreEntry(e)} disabled={!!busy} className="rounded-lg bg-white/10 px-3 py-1 text-xs font-bold text-white hover:bg-white/20 disabled:opacity-40">Restore</button>
-                      : <button onClick={() => removeEntry(e)} disabled={!!busy} className="rounded-lg bg-arena-red/20 px-3 py-1 text-xs font-bold text-arena-red hover:bg-arena-red/40 disabled:opacity-40">Remove</button>}
+                      : <button onClick={() => removeEntry(e)} disabled={!!busy} className="rounded-lg bg-white/10 px-3 py-1 text-xs font-bold text-red-300 hover:bg-white/20 disabled:opacity-40">Remove</button>}
                   </li>
                 ))}
               </ul>
@@ -503,7 +503,7 @@ function SetupForm({ onCreate, busy, existing, onCancel, autoRestore, fileRef })
         </div>
       </div>
 
-      {err && <p role="alert" className="mt-3 text-sm font-semibold text-arena-red">{err}</p>}
+      {err && <p role="alert" className="mt-3 text-sm font-semibold text-red-300">{err}</p>}
 
       <div className="mt-5 flex gap-2">
         {onCancel && <button type="button" onClick={onCancel} className="flex-1 rounded-xl bg-white/10 py-3 font-bold text-white/70 hover:bg-white/20">Cancel</button>}

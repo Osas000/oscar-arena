@@ -9,12 +9,12 @@
 import { motion } from 'framer-motion';
 
 const TILES = [
-  { c1: '#ffe27a', c2: '#ffc021', edge: '#a87400', label: '◆' }, // red    - diamond
-  { c1: '#fffaf0', c2: '#f0e1b8', edge: '#a8935a', label: '▲' }, // blue   - triangle
-  { c1: '#ffb347', c2: '#ef8a00', edge: '#9a5600', label: '■' }, // green  - square
-  { c1: '#fff1a8', c2: '#f5d144', edge: '#a08a1a', label: '●' }, // yellow - circle
-  { c1: '#ebc08a', c2: '#c78a3f', edge: '#7a4a14', label: '⬠' }, // purple - pentagon
-  { c1: '#f7e6c4', c2: '#d9bb82', edge: '#8f7440', label: '⬢' }, // orange - hexagon
+  { c1: '#ffe27a', c2: '#ffc021', edge: '#b07a00', label: '◆' },
+  { c1: '#ffe27a', c2: '#ffc021', edge: '#b07a00', label: '▲' },
+  { c1: '#ffe27a', c2: '#ffc021', edge: '#b07a00', label: '■' },
+  { c1: '#ffe27a', c2: '#ffc021', edge: '#b07a00', label: '●' },
+  { c1: '#ffe27a', c2: '#ffc021', edge: '#b07a00', label: '⬠' },
+  { c1: '#ffe27a', c2: '#ffc021', edge: '#b07a00', label: '⬢' },
 ];
 
 // Long options shrink in steps so they always stay inside the key.
@@ -38,11 +38,13 @@ export default function AnswerTiles({
   const revealed = revealChoice != null;
   // Any long option: stack the keys one per row on a phone so each gets the full width.
   const stack = options.some((o) => String(o.text).length > 34);
+  // One text size for every key in the question (set by the longest option) so the keys look even.
+  const longest = options.reduce((a, o) => (String(o.text).length > a.length ? String(o.text) : a), '');
 
   return (
     <div className={`grid w-full max-w-2xl gap-3 sm:gap-4 ${stack ? 'grid-cols-1 sm:grid-cols-2' : 'grid-cols-2'}`}>
       {options.map((opt, i) => {
-        const t = TILES[i] || { c1: '#f0e1b8', c2: '#d9bb82', edge: '#8f7440', label: '?' };
+        const t = TILES[i] || { c1: '#ffe27a', c2: '#ffc021', edge: '#b07a00', label: '?' };
         const isMyPick = myChoice === opt.id;
         const isRight = revealed && opt.id === revealChoice;
         const iWasWrong = isMyPick && myResult && !myResult.correct;
@@ -82,7 +84,7 @@ export default function AnswerTiles({
             aria-label={opt.text}
           >
             <span className="flex h-10 w-10 flex-none items-center justify-center rounded-xl bg-black/15 text-2xl text-arena-navy/90 shadow-inner sm:h-11 sm:w-11" aria-hidden="true">{t.label}</span>
-            <span className={`min-w-0 flex-1 font-extrabold leading-tight [overflow-wrap:anywhere] ${fitCls(opt.text)}`}>{opt.text}</span>
+            <span className={`min-w-0 flex-1 font-extrabold leading-tight [overflow-wrap:anywhere] ${fitCls(longest)}`}>{opt.text}</span>
             {extra}
           </motion.button>
         );
