@@ -1786,5 +1786,610 @@
         ]
       }
     ]
+  },
+  {
+    "title": "Oscar Brain Teasers",
+    "questions": [
+      {
+        "type": "mc",
+        "prompt": "In a race, you overtake the person in second place. What position are you now?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "First",
+            "correct": false
+          },
+          {
+            "text": "Second",
+            "correct": true
+          },
+          {
+            "text": "Third",
+            "correct": false
+          },
+          {
+            "text": "Last",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "A farmer has 17 sheep. All but 9 die. How many are left?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "9",
+            "correct": true
+          },
+          {
+            "text": "8",
+            "correct": false
+          },
+          {
+            "text": "17",
+            "correct": false
+          },
+          {
+            "text": "0",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Which is heavier: a kilogram of iron or a kilogram of cotton?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "The iron",
+            "correct": false
+          },
+          {
+            "text": "The cotton",
+            "correct": false
+          },
+          {
+            "text": "It depends on the size",
+            "correct": false
+          },
+          {
+            "text": "They weigh the same",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "A bat and a ball cost ₦110. The bat costs ₦100 more than the ball. How much is the ball?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "₦10",
+            "correct": false
+          },
+          {
+            "text": "₦1",
+            "correct": false
+          },
+          {
+            "text": "₦5",
+            "correct": true
+          },
+          {
+            "text": "₦15",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "What comes next: 2, 6, 12, 20, 30, ...?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "40",
+            "correct": false
+          },
+          {
+            "text": "42",
+            "correct": true
+          },
+          {
+            "text": "36",
+            "correct": false
+          },
+          {
+            "text": "44",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "What letter comes next: O, T, T, F, F, S, S, ...?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "E",
+            "correct": true
+          },
+          {
+            "text": "N",
+            "correct": false
+          },
+          {
+            "text": "T",
+            "correct": false
+          },
+          {
+            "text": "S",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "You must take 3 pills, one every 30 minutes. How long until you have taken all of them?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "1 hour 30 minutes",
+            "correct": false
+          },
+          {
+            "text": "30 minutes",
+            "correct": false
+          },
+          {
+            "text": "2 hours",
+            "correct": false
+          },
+          {
+            "text": "1 hour",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "A water plant doubles in size daily and covers a pond in 48 days. When was the pond half covered?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Day 24",
+            "correct": false
+          },
+          {
+            "text": "Day 46",
+            "correct": false
+          },
+          {
+            "text": "Day 47",
+            "correct": true
+          },
+          {
+            "text": "Day 12",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "5 tailors sew 5 shirts in 5 days. How long will 100 tailors take to sew 100 shirts?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "100 days",
+            "correct": false
+          },
+          {
+            "text": "5 days",
+            "correct": true
+          },
+          {
+            "text": "20 days",
+            "correct": false
+          },
+          {
+            "text": "1 day",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "What has many keys but cannot open a single door?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "A piano",
+            "correct": true
+          },
+          {
+            "text": "A map",
+            "correct": false
+          },
+          {
+            "text": "A jailer",
+            "correct": false
+          },
+          {
+            "text": "A clock",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "What gets wetter the more it dries?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "The sun",
+            "correct": false
+          },
+          {
+            "text": "A sponge cake",
+            "correct": false
+          },
+          {
+            "text": "Sand",
+            "correct": false
+          },
+          {
+            "text": "A towel",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Mary's father has five daughters: Nana, Nene, Nini, Nono and who?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Nunu",
+            "correct": false
+          },
+          {
+            "text": "Nina",
+            "correct": false
+          },
+          {
+            "text": "Mary",
+            "correct": true
+          },
+          {
+            "text": "Nene",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "How many times do the hour and minute hands of a clock overlap in 12 hours?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "12",
+            "correct": false
+          },
+          {
+            "text": "11",
+            "correct": true
+          },
+          {
+            "text": "10",
+            "correct": false
+          },
+          {
+            "text": "24",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "A ladder hangs from a ship, its lowest step just above the sea. The tide rises 1 metre. How many steps go under?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "None",
+            "correct": true
+          },
+          {
+            "text": "Two",
+            "correct": false
+          },
+          {
+            "text": "Three",
+            "correct": false
+          },
+          {
+            "text": "Four",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "A basket has 6 mangoes. You take away 4. How many mangoes do you have?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "2",
+            "correct": false
+          },
+          {
+            "text": "6",
+            "correct": false
+          },
+          {
+            "text": "10",
+            "correct": false
+          },
+          {
+            "text": "4",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Divide 30 by one half, then add 10. What do you get?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "25",
+            "correct": false
+          },
+          {
+            "text": "40",
+            "correct": false
+          },
+          {
+            "text": "70",
+            "correct": true
+          },
+          {
+            "text": "50",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "How many of each animal did Moses take into the ark?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Two",
+            "correct": false
+          },
+          {
+            "text": "None",
+            "correct": true
+          },
+          {
+            "text": "Seven",
+            "correct": false
+          },
+          {
+            "text": "One",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "A plane crashes exactly on the border of two countries. Where do they bury the survivors?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Nowhere",
+            "correct": true
+          },
+          {
+            "text": "Where the plane took off",
+            "correct": false
+          },
+          {
+            "text": "Where it was going",
+            "correct": false
+          },
+          {
+            "text": "On the border",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "What can you break without ever touching it?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "A glass",
+            "correct": false
+          },
+          {
+            "text": "A stick",
+            "correct": false
+          },
+          {
+            "text": "A stone",
+            "correct": false
+          },
+          {
+            "text": "A promise",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "The more you take, the more you leave behind. What are they?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Coins",
+            "correct": false
+          },
+          {
+            "text": "Photographs",
+            "correct": false
+          },
+          {
+            "text": "Footsteps",
+            "correct": true
+          },
+          {
+            "text": "Breaths",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "You drive to town at 60 km/h and return at 30 km/h. What is your average speed for the trip?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "45 km/h",
+            "correct": false
+          },
+          {
+            "text": "40 km/h",
+            "correct": true
+          },
+          {
+            "text": "50 km/h",
+            "correct": false
+          },
+          {
+            "text": "35 km/h",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "A price goes up by 10%, then down by 10%. Compared with the start, it is now...",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Slightly lower",
+            "correct": true
+          },
+          {
+            "text": "The same",
+            "correct": false
+          },
+          {
+            "text": "Slightly higher",
+            "correct": false
+          },
+          {
+            "text": "10% lower",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "If two days ago was Monday, what day is tomorrow?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Wednesday",
+            "correct": false
+          },
+          {
+            "text": "Friday",
+            "correct": false
+          },
+          {
+            "text": "Tuesday",
+            "correct": false
+          },
+          {
+            "text": "Thursday",
+            "correct": true
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "\"I have no brothers or sisters, but that man's father is my father's son.\" Who is that man?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "His father",
+            "correct": false
+          },
+          {
+            "text": "Himself",
+            "correct": false
+          },
+          {
+            "text": "His son",
+            "correct": true
+          },
+          {
+            "text": "His nephew",
+            "correct": false
+          }
+        ]
+      },
+      {
+        "type": "mc",
+        "prompt": "Which word is spelled \"wrongly\" in every dictionary?",
+        "time_limit": 15,
+        "points": 1000,
+        "options": [
+          {
+            "text": "Rhythm",
+            "correct": false
+          },
+          {
+            "text": "Wrongly",
+            "correct": true
+          },
+          {
+            "text": "Necessary",
+            "correct": false
+          },
+          {
+            "text": "Receive",
+            "correct": false
+          }
+        ]
+      }
+    ]
   }
 ]
