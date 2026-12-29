@@ -1,21 +1,37 @@
-// Opens the audience screen as its own window and, where the browser allows it, moves it to the second display (TV/projector).
-export async function openProjector(url, name = 'oscar-stage') {
-  const w = window.open(url, name, 'popup=yes,left=80,top=60,width=1280,height=720');
-  if (!w) return { opened: false, second: false };
-  let second = false;
+// Opens the audience screen as its own window on the second display (TV/projector).
+// The browser must be allowed to see the screens. That question is asked BEFORE any window opens,
+// otherwise it waits hidden behind the new window.
+let screens = null;
+async function loadScreens() {
+  try { screens = await window.getScreenDetails(); } catch { screens = null; }
+  return screens;
+}
+
+// Call when a host page loads: if permission was given before, the button works at once.
+export async function prepareProjector() {
   try {
-    if (window.getScreenDetails) {
-      const d = await window.getScreenDetails();
-      const s = d.screens.find((x) => x !== d.currentScreen && !x.isPrimary) || d.screens.find((x) => x !== d.currentScreen);
-      if (s) {
-        w.moveTo(s.availLeft, s.availTop);
-        w.resizeTo(s.availWidth, s.availHeight);
-        second = true;
-      }
-    }
-  } catch { /* permission refused or not supported: the window stays where it opened */ }
+    if (!window.getScreenDetails) return;
+    const p = await navigator.permissions.query({ name: 'window-management' });
+    if (p.state === 'granted') await loadScreens();
+  } catch { /* not supported */ }
+}
+
+export async function openProjector(url, name = 'oscar-stage') {
+  if (window.getScreenDetails && !screens) {
+    let state = 'denied';
+    try { state = (await navigator.permissions.query({ name: 'window-management' })).state; } catch { /* older browser */ }
+    if (state === 'prompt') {
+      // First time only: ask now, and let the next click open the TV (a slow answer would get the window blocked).
+      if (await loadScreens()) return { opened: false, second: false, allowed: true };
+    } else if (state === 'granted') await loadScreens();
+  }
+  const tv = screens?.screens.find((x) => x !== screens.currentScreen && !x.isPrimary) || screens?.screens.find((x) => x !== screens.currentScreen);
+  const place = tv ? `left=${tv.availLeft},top=${tv.availTop},width=${tv.availWidth},height=${tv.availHeight}` : 'left=80,top=60,width=1280,height=720';
+  const w = window.open(url, name, `popup=yes,${place}`);
+  if (!w) return { opened: false, second: false };
+  if (tv) { try { w.moveTo(tv.availLeft, tv.availTop); w.resizeTo(tv.availWidth, tv.availHeight); } catch { /* stays where it opened */ } }
   w.focus?.();
-  return { opened: true, second, win: w };
+  return { opened: true, second: Boolean(tv), win: w };
 }
 
 // Laptop -> TV window commands, so nobody has to drag the mouse across to the TV.

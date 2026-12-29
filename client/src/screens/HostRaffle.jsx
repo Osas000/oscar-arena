@@ -186,7 +186,8 @@ export default function HostRaffle({ onBack }) {
   const projectTv = async () => {
     const r = await openProjector(stageUrl);
     if (r.opened) { tvWin.current = r.win; setTvOpen(true); }
-    if (!r.opened) flash('The browser blocked the pop-up. Allow pop-ups for this site and press the button again.', 'err');
+    if (r.allowed) flash('Screen access allowed. Press the button once more to open the TV.');
+    else if (!r.opened) flash('The browser blocked the pop-up. Allow pop-ups for this site and press the button again.', 'err');
     else if (r.second) flash('Showing on your second screen. Use the TV remote at the bottom: Full screen, then Next.');
     else flash('No second screen found. Windows: press Win+P and choose Extend, then press this button again.', 'err');
   };

@@ -11,7 +11,8 @@ import { confettiBurst } from '../lib/confetti.js';
 import { playCorrect, initAudio, startMusic, stopMusic, playApplause, playPodium, playReveal, playRegister } from '../lib/audio.js';
 import QrCode from '../components/QrCode.jsx';
 import { qrSvg, SITE_URL } from '../lib/draw.js';
-import { openProjector, listenForRemote } from '../lib/projector.js';
+import { openProjector, prepareProjector, listenForRemote } from '../lib/projector.js';
+import FitBox from '../components/FitBox.jsx';
 import TvRemote from '../components/TvRemote.jsx';
 import Avatar from '../components/Avatar.jsx';
 
@@ -67,9 +68,13 @@ export default function HostLive({ onExit, tv = false }) {
   const [tvOpen, setTvOpen] = useState(false);
   const [isFull, setIsFull] = useState(false);
   const [idle, setIdle] = useState(false);
+  const [tvReady, setTvReady] = useState(false);
+  const [resultPage, setResultPage] = useState(0);
+  useEffect(() => { if (!tv) prepareProjector(); }, [tv]);
 
   const project = async () => {
     const r = await openProjector(`${window.location.origin}/#/host/tv`, 'oscar-quiz-tv');
+    setTvReady(Boolean(r.allowed));
     if (r.opened) { tvWin.current = r.win; setTvOpen(true); }
   };
   // While the TV window is open it makes all the sound, so the laptop does not play a second copy.
@@ -126,8 +131,20 @@ export default function HostLive({ onExit, tv = false }) {
 
   const canStart = playerCount > 0;
 
+  // Long final results are shown 30 at a time and turn by themselves (a TV cannot be scrolled).
+  const results = done?.results || [];
+  const pages = Math.max(1, Math.ceil(results.length / 30));
+  useEffect(() => {
+    if (phase !== 'done' || pages < 2) return undefined;
+    const t = setInterval(() => setResultPage((n) => n + 1), 8000);
+    return () => clearInterval(t);
+  }, [phase, pages]);
+  const page = resultPage % pages;
+  const cols = results.length > 20 ? 3 : results.length > 10 ? 2 : 1;
+  const crowd = players.length > 80 ? 'many' : players.length > 24 ? 'some' : 'few';
+
   return (
-    <div className={`${tv && !isFull ? 'pt-8 ' : ''}relative flex min-h-screen flex-col overflow-hidden ${tv && idle ? 'cursor-none' : ''}`}>
+    <div className={`${tv && !isFull ? 'pt-8 ' : ''}relative flex h-[100dvh] flex-col overflow-hidden ${tv && idle ? 'cursor-none' : ''}`}>
       {tv && !isFull && <div className="fixed inset-x-0 top-0 z-50 bg-arena-gold py-1 text-center text-sm font-black text-arena-navy">Click once anywhere to fill the whole screen</div>}
 
       <header className="glass relative z-10 mx-3 mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-2xl px-4 py-2.5 sm:mx-6 sm:mt-4">
@@ -137,7 +154,7 @@ export default function HostLive({ onExit, tv = false }) {
         </div>
         <div className="flex items-center gap-2 sm:gap-3">
           {live && <span className="hud-pill font-mono text-xs font-bold text-white/85 sm:text-sm">PIN <span className="text-arena-gold">{live.pin}</span></span>}
-          {!tv && <button onClick={project} className="btn-3d px-3 py-1.5 text-xs sm:text-sm">📺 {tvOpen ? 'TV is on' : 'Project to TV'}</button>}
+          {!tv && <button onClick={project} className="btn-3d px-3 py-1.5 text-xs sm:text-sm">📺 {tvOpen ? 'TV is on' : tvReady ? 'Allowed: click again' : 'Project to TV'}</button>}
           {!tv && <button onClick={onExit} disabled={pending === 'end'}
             className="btn-ghost px-3 py-1.5 text-xs hover:!bg-white/20 sm:text-sm">
             {pending === 'end' ? <><span className="arena-spinner" />Ending…</> : 'End session'}
@@ -145,6 +162,7 @@ export default function HostLive({ onExit, tv = false }) {
         </div>
       </header>
 
+      <FitBox className="z-10 mt-2">
       <AnimatePresence mode="wait">
         {/* ------------------------------ LOBBY ------------------------------ */}
         {phase === 'lobby' && live && (
@@ -180,19 +198,19 @@ export default function HostLive({ onExit, tv = false }) {
               {locked && <span className="rounded-full bg-white/10 px-2 py-0.5 text-xs text-red-300">lobby locked</span>}
             </div>
             {/* Players arriving: game-style avatar chips. */}
-            <div className="mt-5 flex max-w-4xl flex-wrap justify-center gap-2.5">
+            <div className={`mt-5 flex w-full flex-wrap justify-center px-2 ${crowd === 'few' ? 'max-w-4xl gap-2.5' : 'max-w-[96vw] gap-1.5'}`}>
               <AnimatePresence>
-                {players.slice(-24).map((p) => (
+                {players.map((p) => (
                   <motion.div
                     key={p.id}
                     initial={{ scale: 0, y: 40, opacity: 0 }}
                     animate={{ scale: 1, y: 0, opacity: 1 }}
                     exit={{ scale: 0, opacity: 0 }}
                     transition={{ type: 'spring', stiffness: 300, damping: 18 }}
-                    className="glass flex items-center gap-3 rounded-full py-1.5 pl-1.5 pr-5"
+                    className={`glass flex items-center rounded-full ${crowd === 'few' ? 'gap-3 py-1.5 pl-1.5 pr-5' : crowd === 'some' ? 'gap-2 py-1 pl-1 pr-3' : 'px-2 py-0.5'}`}
                   >
-                    <Avatar id={p.id} size={52} />
-                    <span className="text-base font-bold text-white sm:text-lg">{p.nickname}</span>
+                    {crowd !== 'many' && <Avatar id={p.id} size={crowd === 'few' ? 52 : 28} />}
+                    <span className={`font-bold text-white ${crowd === 'few' ? 'text-base sm:text-lg' : 'text-sm'}`}>{p.nickname}</span>
                   </motion.div>
                 ))}
               </AnimatePresence>
@@ -339,8 +357,8 @@ export default function HostLive({ onExit, tv = false }) {
           <motion.div key="done" className="relative z-10 flex flex-1 flex-col items-center justify-center px-3 py-6 sm:px-6"
             initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <h2 className="mb-6 font-display text-4xl font-bold tracking-[0.1em] text-gold-grad sm:mb-8 sm:text-6xl">FULL RESULTS</h2>
-            <div className="w-full max-w-xl space-y-2">
-              {done.results.map((r, i) => (
+            <div className={`grid w-full gap-2 ${cols === 3 ? 'max-w-6xl grid-cols-3' : cols === 2 ? 'max-w-4xl grid-cols-2' : 'max-w-xl grid-cols-1'}`}>
+              {results.slice(page * 30, page * 30 + 30).map((r, j) => { const i = page * 30 + j; return (
                 <div key={r.playerId} className={`flex items-center gap-3 overflow-hidden rounded-2xl px-3 py-2 sm:gap-4 sm:px-4 ${i === 0 ? 'glass-gold' : 'glass'}`}>
                   <span className="w-7 shrink-0 text-center font-display text-xl font-bold text-arena-gold sm:w-9 sm:text-2xl">{i + 1}</span>
                   <Avatar id={r.playerId} size={32} crown={i === 0} />
@@ -348,14 +366,16 @@ export default function HostLive({ onExit, tv = false }) {
                   <span className="shrink-0 text-xs text-white/50 sm:text-sm">{r.correct}✓</span>
                   <span className="shrink-0 font-display text-xl font-bold text-arena-gold">{r.total.toLocaleString()}</span>
                 </div>
-              ))}
+              ); })}
             </div>
+            {pages > 1 && <p className="mt-3 text-sm font-bold text-white/60">Places {page * 30 + 1} to {Math.min(results.length, page * 30 + 30)} of {results.length}</p>}
             {!tv && <button onClick={onExit} className="btn-3d mt-8 px-10 py-3 text-base sm:mt-10 sm:text-lg">
               Back to Dashboard
             </button>}
           </motion.div>
         )}
       </AnimatePresence>
+      </FitBox>
       {!tv && tvOpen && <><div className="h-24" /><TvRemote winRef={tvWin} onClose={() => setTvOpen(false)} /></>}
     </div>
   );
